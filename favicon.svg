@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#212529"/>
+  <rect x="5" y="5" width="54" height="54" fill="none" stroke="#E89838" stroke-width="1.5"/>
+  <rect x="8.5" y="8.5" width="47" height="47" fill="none" stroke="#E89838" stroke-width="0.6" opacity="0.55"/>
+  <text x="32" y="45" font-family="serif" font-size="34" fill="#F2C98F" text-anchor="middle">古</text>
+</svg>
