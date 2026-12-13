@@ -8,6 +8,8 @@ styles.css           디자인 (웜 크림 화이트·진한 차콜 그레이·�
 fonts.css / fonts/   고운바탕(Gowun Batang), 고운돋움(Gowun Dodum) — 자체 호스팅(285개 서브셋)
 map-data.js          대한민국 시·도 SVG 경로 데이터
 app.js               지도 클릭 → 지역 선생님 프로필 전환
+gallery.js           나눔 — 후원내역보고 카드뉴스 슬라이드·라이트박스
+assets/              나눔 카드뉴스 이미지(goyeose-sponsor-1~5.png, 1080×1080)
 favicon.svg          협회 씰
 preview-*.png        확인용 화면 캡처(데스크톱 1280 / 모바일 390)
 ```
@@ -108,7 +110,7 @@ cd work/association-site
 VERCEL_TOKEN="$VERCEL_TOKEN" python3 check/deploy.py production   # 미리보기는 production 대신 preview
 ```
 
-`check/deploy.py`는 `index.html`·`styles.css`·`app.js`·`map-data.js`·`fonts.css`·`favicon.svg`·`vercel.json`·`fonts/*`만 올립니다(README·미리보기 PNG·check 폴더는 배포 제외).
+`check/deploy.py`는 `index.html`·`styles.css`·`app.js`·`gallery.js`·`map-data.js`·`fonts.css`·`favicon.svg`·`vercel.json`·`fonts/*`·`assets/*`만 올립니다(README·미리보기 PNG·check 폴더는 배포 제외).
 
 ## 확인 방법
 
