@@ -1,2 +1,4 @@
 preview-*.png
 check/
+.vercel
+.env*
