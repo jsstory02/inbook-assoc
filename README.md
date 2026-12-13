@@ -51,7 +51,7 @@ preview-*.png        확인용 화면 캡처(데스크톱 1280 / 모바일 390)
 | 지도 경계 | 통계청 행정경계 2013 (southkorea-maps, KOSTAT) | 단순화 후 SVG로 변환 |
 | 이지영 선생님 프로필 | 사용자 확인 정보 | 실제 |
 | 단체명·대표자·고유번호·소재지·고유사업 | 사업자등록증명원(고유번호증) 원본, 2026-12-13 사용자 전달 | 실제. 푸터에 반영 |
-| 나머지 선생님 프로필 15개 | — | **예시(가상)**. 카드에 `예시` 표시 |
+| 나머지 선생님 프로필 15개 | — | **삭제됨(2026-12-13)**. 지금은 DB(`assoc_members`)에 등록·승인된 정회원만 표시 |
 
 ### 드라이브 조사 결과
 - `인문고전독서지도사협회`, `정관`, `자격증`, `회원등급`, `독서지도사` 검색 결과 **정관·자격증 과정 문서는 없음**.
@@ -65,6 +65,25 @@ preview-*.png        확인용 화면 캡처(데스크톱 1280 / 모바일 390)
 3. 지역별 정회원 프로필: 이름, 지역, 활동 분야, 소개, 모임/인스타/블로그 링크
 4. 회원 등급 운영 기준 3가지(자격 부여 기준 / 미활동 정회원 유지 기준 / 회비 미납 처리)
 5. 푸터: ~~사업자등록번호(고유번호), 주소, 대표자~~ → 반영 완료. 남은 것: **대표 메일·연락처**
+
+## 정회원 명부 (2026-12-13 추가)
+
+지도에 뜨는 선생님 프로필은 Supabase `assoc_members` 테이블에서 옵니다(인문고전 북클럽과 같은 프로젝트 `lijwolhwjbbsokodzrzm`).
+
+| RPC (anon key 호출) | 하는 일 |
+| --- | --- |
+| `assoc_public_members()` | `approved` 회원만 공개 필드로 반환 (지도·명부) |
+| `assoc_signup(...)` | 가입 신청 → `pending` |
+| `assoc_login(name, pin)` | 이름 + 접속 코드 확인, 세션 토큰 발급 |
+| `assoc_me(token)` | 저장된 세션 확인 |
+| `assoc_update_profile(token, ...)` | 본인 프로필 수정 (접속 코드 변경 포함) |
+| `assoc_admin_list(token)` / `assoc_admin_decide(token, id, status)` | 관리자 회원 목록 / 승인·반려 |
+
+- 테이블은 RLS를 켜고 `anon` 권한을 회수해 직접 읽을 수 없습니다. 모든 접근은 `security definer` RPC로만 합니다.
+- 접속 코드는 pgcrypto `crypt(..., gen_salt('bf'))` 해시로만 저장하고 응답에 포함하지 않습니다.
+- 초기 관리자: **이지영 / 362020** (`is_admin = true`).
+- 마이그레이션 파일: `migration-assoc-members.sql` (Management API로 1회 실행).
+- 확인 스크립트: `check/rpc_test.py`(RPC 단위 점검), `check/ui_test.py`(Playwright 화면 점검 — 이 환경에서는 chromium 라이브러리가 없어 실행 불가).
 
 ## 배포
 
@@ -81,6 +100,15 @@ preview-*.png        확인용 화면 캡처(데스크톱 1280 / 모바일 390)
 ```bash
 vercel deploy --prod --yes --scope reading-club2 --token "$VERCEL_TOKEN"
 ```
+
+이 작업 환경에는 Node/`vercel` CLI가 없어, 같은 배포를 Vercel REST API로 한다:
+
+```bash
+cd work/association-site
+VERCEL_TOKEN="$VERCEL_TOKEN" python3 check/deploy.py production   # 미리보기는 production 대신 preview
+```
+
+`check/deploy.py`는 `index.html`·`styles.css`·`app.js`·`map-data.js`·`fonts.css`·`favicon.svg`·`vercel.json`·`fonts/*`만 올립니다(README·미리보기 PNG·check 폴더는 배포 제외).
 
 ## 확인 방법
 
