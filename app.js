@@ -279,7 +279,7 @@
     html.push('<p class="panel-hint">지도에서 지역을 누르거나 위 목록에서 권역을 고르면, 그 지역 선생님의 프로필이 여기에 표시됩니다.</p>');
     html.push('</div>');
     html.push('<div class="panel-join"><b>정회원으로 함께하기</b>' +
-      '<p>정회원 선생님이 가입 신청을 하고 관리자의 승인을 받으면, 이 지도에 프로필이 표시됩니다.</p>' +
+      '<p>인문고전독서지도사 자격증을 보유한 선생님이 가입 신청을 하고 관리자의 승인을 받으면, 이 지도에 프로필이 표시됩니다.</p>' +
       '<button class="panel-join-btn" data-act="signup">정회원 가입 신청 →</button></div>');
     return html.join('');
   }
@@ -526,6 +526,8 @@
       '<p class="modal-kicker">Join us</p>' +
       '<h3 class="modal-title">정회원 가입 신청</h3>' +
       '<p class="modal-lead">신청서를 보내면 관리자가 확인한 뒤 승인합니다. <b>승인되면 지도에 프로필이 표시됩니다.</b></p>' +
+      '<p class="modal-eligibility">정회원은 <b>인문고전독서지도사 자격증을 보유한 분</b>을 대상으로 합니다. ' +
+      '자격증 과정은 리딩존의 인문고전독서지도사 과정(총 6개월)입니다.</p>' +
       '<form id="f-signup" class="mform" novalidate>' +
       '<div class="field-row">' +
       '<label class="field"><span>이름 <i>필수</i></span><input type="text" name="name" autocomplete="name" placeholder="예: 김민지"></label>' +

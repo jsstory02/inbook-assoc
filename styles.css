@@ -510,6 +510,20 @@ section[id]{scroll-margin-top:88px}
 }
 .memo-chips span{color:var(--amber-ink);margin-right:5px}
 
+.join-rule{
+  display:flex;gap:14px;align-items:flex-start;max-width:860px;margin:0 auto 26px;
+  background:var(--amber-tint);border:1px solid #F1DFC6;border-left:4px solid var(--amber);
+  border-radius:3px;padding:18px 22px;
+}
+.join-rule__tag{
+  flex:0 0 auto;padding:3px 11px;border-radius:999px;background:var(--amber);color:#231A10;
+  font-size:11px;letter-spacing:.04em;line-height:1.75;
+}
+.join-rule p{font-size:13px;line-height:1.9;color:var(--ink-3)}
+.join-rule b{color:#7A4A14;font-weight:500}
+.join-rule a{color:var(--amber-ink);border-bottom:1px solid var(--amber-line);white-space:nowrap}
+.join-rule a:hover{color:var(--ink);border-color:var(--ink)}
+
 /* =========================================================
    certification
    ========================================================= */
@@ -519,6 +533,20 @@ section[id]{scroll-margin-top:88px}
   border:1px solid rgba(232,152,56,.6);border-radius:2px;padding:1px 7px;
   transform:translateY(-4px);
 }
+.cert-facts{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:26px;
+  border:1px solid var(--line);border-radius:4px;background:var(--paper-card);
+  box-shadow:0 8px 22px rgba(33,37,41,.04);overflow:hidden;
+}
+.cert-fact{padding:18px 20px 16px;border-left:1px solid var(--line-soft);display:flex;flex-direction:column}
+.cert-fact:first-child{border-left:0}
+.cert-fact>span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-ink)}
+.cert-fact b{font-family:var(--serif);font-size:27px;color:var(--ink);letter-spacing:-.02em;line-height:1.2;margin-top:5px}
+.cert-fact b small{font-family:var(--sans);font-size:12px;color:var(--ink-3);font-weight:400;margin-left:2px}
+.cert-fact b.cert-fact__name{font-size:21px;letter-spacing:0}
+.cert-fact em{font-style:normal;font-size:11.5px;color:var(--ink-muted);line-height:1.6;margin-top:4px}
+.course-grid--3{grid-template-columns:repeat(3,1fr);gap:18px}
+.course--after{background:var(--paper)}
 .course-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .course{
   background:var(--paper-card);border:1px solid var(--line);border-radius:4px;
@@ -545,33 +573,35 @@ section[id]{scroll-margin-top:88px}
 .steps b{font-family:var(--serif);font-size:15.5px;color:var(--ink);display:block;letter-spacing:-.01em}
 .steps p{font-size:12.5px;color:var(--ink-muted);margin-top:5px;line-height:1.7}
 
+.cert-who{
+  margin-top:30px;padding:22px 26px 20px;background:var(--paper-card);
+  border:1px solid var(--line);border-radius:4px;
+}
+.cert-who__head{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber-ink)}
+.cert-who__list{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 24px;margin-top:12px}
+.cert-who__list li{font-size:13px;color:var(--ink-3);line-height:1.75;padding-left:14px;position:relative}
+.cert-who__list li::before{
+  content:"";position:absolute;left:0;top:.68em;width:5px;height:5px;background:var(--amber);transform:rotate(45deg);
+}
+.cert-src{
+  margin-top:24px;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.cert-src p{font-size:12.5px;line-height:1.8;color:var(--ink-muted);max-width:640px}
+.cert-src b{color:var(--ink-2);font-weight:400}
+
 /* =========================================================
    programs
    ========================================================= */
-.prog-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:24px;align-items:stretch}
-.prog{
-  border-radius:4px;padding:36px 34px 30px;display:flex;flex-direction:column;position:relative;
-}
-.prog--goyeose{
-  background:#FFF8EE;
-  color:var(--ink-3);border:1px solid rgba(232,152,56,.30);
-  box-shadow:0 16px 40px rgba(33,37,41,.08);overflow:hidden;
-}
-.prog--goyeose::before{
-  content:"";position:absolute;inset:9px;border:1px solid rgba(232,152,56,.26);pointer-events:none;
-}
-.prog--inbook{background:var(--paper-white);border:1px solid var(--line);box-shadow:0 10px 28px rgba(33,37,41,.05)}
+.prog-main{display:grid;grid-template-columns:1.42fr .58fr;gap:22px;align-items:stretch}
 .prog-kicker{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase}
 .prog--goyeose .prog-kicker{color:var(--amber-ink)}
-.prog--inbook .prog-kicker{color:var(--amber-ink)}
 .prog h3{font-size:26px;margin-top:10px;letter-spacing:-.025em}
 .prog--goyeose h3{color:var(--ink)}
 .prog-sub{font-size:12.5px;margin-top:4px}
 .prog--goyeose .prog-sub{color:var(--amber-ink)}
-.prog--inbook .prog-sub{color:var(--ink-muted)}
 .prog-desc{margin-top:18px;font-size:14px;line-height:1.9}
 .prog--goyeose .prog-desc{color:var(--ink-3)}
-.prog--inbook .prog-desc{color:var(--ink-3)}
 .stage-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
 .stage-chips li{
   font-size:11.5px;border:1px solid var(--line-strong);border-radius:2px;
@@ -584,14 +614,42 @@ section[id]{scroll-margin-top:88px}
 .prog-links{display:flex;align-items:center;gap:18px;margin-top:auto;padding-top:26px;flex-wrap:wrap}
 .link-arrow{font-size:12.5px;color:var(--amber-ink);border-bottom:1px solid rgba(232,152,56,.55);padding-bottom:1px}
 .link-arrow:hover{color:var(--ink);border-color:var(--ink)}
-.prog--inbook .feature-list{margin-top:20px;display:grid;gap:8px}
-.prog--inbook .feature-list li{
-  font-size:13px;color:var(--ink-3);padding-left:16px;position:relative;
+
+/* 협회 공식 프로그램 1개 + 고여세 전용 웹앱 안내 */
+.prog-main{display:grid;grid-template-columns:1.42fr .58fr;gap:22px;align-items:stretch}
+.prog{
+  border-radius:4px;padding:36px 34px 30px;display:flex;flex-direction:column;position:relative;
 }
-.prog--inbook .feature-list li::before{
+.prog--goyeose{
+  background:#FFF8EE;
+  color:var(--ink-3);border:1px solid rgba(232,152,56,.30);
+  box-shadow:0 16px 40px rgba(33,37,41,.08);overflow:hidden;
+}
+.prog--goyeose::before{
+  content:"";position:absolute;inset:9px;border:1px solid rgba(232,152,56,.26);pointer-events:none;
+}
+.prog-side{
+  background:var(--paper-white);border:1px solid var(--line);border-radius:4px;
+  padding:30px 28px 26px;display:flex;flex-direction:column;
+  box-shadow:0 10px 28px rgba(33,37,41,.05);
+}
+.prog-side__limit{
+  align-self:flex-start;padding:3px 11px;border-radius:999px;background:var(--amber);
+  color:#231A10;font-size:11px;letter-spacing:.03em;
+}
+.prog-side h3{font-size:20px;color:var(--ink);margin-top:13px;letter-spacing:-.02em}
+.prog-side__desc{margin-top:10px;font-size:13px;line-height:1.85;color:var(--ink-3)}
+.prog-side .feature-list{margin-top:16px;display:grid;gap:8px}
+.prog-side .feature-list li{font-size:12.5px;color:var(--ink-3);padding-left:16px;position:relative;line-height:1.6}
+.prog-side .feature-list li::before{
   content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;background:var(--amber);transform:rotate(45deg);
 }
-.prog-note{margin-top:16px;font-size:11.5px;color:var(--ink-muted)}
+.prog-side .prog-links{margin-top:auto;padding-top:22px;gap:12px}
+.prog-side__note{
+  margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+  font-size:11.5px;line-height:1.7;color:var(--ink-muted);
+}
+.prog-side__note b{color:var(--ink-2);font-weight:400}
 
 /* =========================================================
    cta band
@@ -642,7 +700,10 @@ section[id]{scroll-margin-top:88px}
   .directory{grid-template-columns:1fr}
   .panel{min-height:0}
   .about-grid{grid-template-columns:1fr;gap:34px}
-  .prog-grid,.course-grid,.tier-grid{grid-template-columns:1fr}
+  .prog-grid,.prog-main,.course-grid,.tier-grid{grid-template-columns:1fr}
+  .cert-facts{grid-template-columns:repeat(2,1fr)}
+  .cert-fact:nth-child(3){border-left:0}
+  .cert-fact:nth-child(n+3){border-top:1px solid var(--line-soft)}
   .foot-inner{grid-template-columns:1fr;gap:28px}
   .steps{grid-template-columns:1fr 1fr}
   .steps li:nth-child(3){border-left:0}
@@ -698,6 +759,11 @@ section[id]{scroll-margin-top:88px}
   .steps li + li{border-top:1px solid var(--line)}
   .prog{padding:28px 22px 24px}
   .foot-cols{grid-template-columns:1fr 1fr;gap:20px}
+  .cert-who{padding:20px 18px}
+  .cert-who__list{grid-template-columns:1fr}
+  .cert-fact{padding:15px 16px 14px}
+  .join-rule{flex-direction:column;gap:10px;padding:16px 18px}
+  .prog-side{padding:26px 22px 22px}
   .memo{padding:20px 18px}
   .memo-main{font-size:16px}
   .about-grid{gap:26px}
@@ -900,16 +966,7 @@ html.modal-open{overflow:hidden}
   border:1px solid rgba(232,152,56,.35);border-radius:999px;padding:4px 11px}
 .share-year__note{flex:1 1 100%;text-align:center;font-size:11.5px;color:var(--ink-muted)}
 
-/* 같은 후원 안내 */
-.share-same{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:16px 18px;
-  background:var(--amber-tint);border:1px solid #F1DFC6;border-left:3px solid var(--amber);
-  border-radius:3px;text-align:left}
-.share-same__tag{flex:0 0 auto;padding:3px 10px;border-radius:999px;background:var(--amber);
-  color:#231A10;font-size:10.5px;line-height:1.6;letter-spacing:.02em;white-space:nowrap}
-.share-same p{font-size:12.5px;line-height:1.85;color:var(--ink-3)}
-.share-same b{color:#7A4A14;font-weight:400}
-
-/* 2025년 후원금 현황 */
+/* 2025 · 2026년 후원금 현황 */
 .share-ledger{margin-top:20px;padding:16px 20px 12px;background:var(--paper-white);
   border:1px solid var(--line);border-radius:3px}
 .share-ledger__head{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber-ink)}
@@ -982,7 +1039,6 @@ html.modal-open{overflow:hidden}
   .share-nums b{font-size:22px}
   .share-nums b small{font-size:11px;margin-left:2px}
   .share-nums span{font-size:10.5px}
-  .share-same{flex-direction:column;gap:8px;padding:14px}
   .share-ledger{padding:14px 14px 10px}
   .share-ledger__row{grid-template-columns:38px 1fr;gap:2px 8px}
   .share-scale-label{margin-top:22px}
