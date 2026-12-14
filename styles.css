@@ -935,11 +935,13 @@ html.modal-open{overflow:hidden}
 .share-scale--detail b{font-size:23px;color:var(--ink-2)}
 
 /* 해마다 나누는 몫 — 전체 후원 규모 강조 */
-.share-total{margin-top:22px;padding:18px 22px 20px;background:var(--paper-white);
+.share-total{margin-top:22px;padding:18px 22px 20px;
+  background:linear-gradient(180deg,#FFFDFA 0%,var(--amber-tint) 100%);
   border:1px solid var(--amber-line);border-radius:4px;box-shadow:var(--shadow-sm)}
 .share-total .share-scale-label{margin-top:0;color:var(--amber-ink)}
 .share-total .share-nums{margin-top:12px;border-top:1px solid var(--amber-line);border-bottom:0}
 .share-total .share-nums li{padding:16px 14px 2px;border-left:1px solid var(--line-soft)}
+.share-total .share-nums li:first-child{border-left:0}
 .share-total .share-nums b{font-size:38px}
 .share-total .share-nums b small{font-size:15px;color:var(--amber-ink)}
 
