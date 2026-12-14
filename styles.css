@@ -543,11 +543,12 @@ section[id]{scroll-margin-top:88px}
 .cert-fact>span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-ink)}
 .cert-fact b{font-family:var(--serif);font-size:27px;color:var(--ink);letter-spacing:-.02em;line-height:1.2;margin-top:5px}
 .cert-fact b small{font-family:var(--sans);font-size:12px;color:var(--ink-3);font-weight:400;margin-left:2px}
-.cert-fact b.cert-fact__name{font-size:21px;letter-spacing:0}
+.cert-fact b.cert-fact__name{font-size:24px;letter-spacing:0}
 .cert-fact em{font-style:normal;font-size:11.5px;color:var(--ink-muted);line-height:1.6;margin-top:4px}
 .course-grid--3{grid-template-columns:repeat(3,1fr);gap:18px}
 .course--after{background:var(--paper)}
 .course-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.course-grid.course-grid--3{grid-template-columns:repeat(3,1fr);gap:18px}
 .course{
   background:var(--paper-card);border:1px solid var(--line);border-radius:4px;
   padding:32px 30px;position:relative;box-shadow:0 8px 22px rgba(33,37,41,.04);
@@ -700,7 +701,7 @@ section[id]{scroll-margin-top:88px}
   .directory{grid-template-columns:1fr}
   .panel{min-height:0}
   .about-grid{grid-template-columns:1fr;gap:34px}
-  .prog-grid,.prog-main,.course-grid,.tier-grid{grid-template-columns:1fr}
+  .prog-grid,.prog-main,.course-grid,.tier-grid,.course-grid.course-grid--3{grid-template-columns:1fr}
   .cert-facts{grid-template-columns:repeat(2,1fr)}
   .cert-fact:nth-child(3){border-left:0}
   .cert-fact:nth-child(n+3){border-top:1px solid var(--line-soft)}
