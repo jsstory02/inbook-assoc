@@ -1060,3 +1060,166 @@ html.modal-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* =========================================================
+   대표 인사말 페이지 (/greeting)
+   ========================================================= */
+
+/* 상단 메뉴 — 7개 항목이 한 줄에 서도록 간격을 조금 줄입니다 */
+.site-nav{gap:22px}
+.site-nav a{white-space:nowrap}
+.site-nav a.is-current{color:var(--ink)}
+.site-nav a.is-current::after{transform:scaleX(1)}
+
+/* 협회 소개 — 서명 줄과 인사말 바로가기 */
+.about-sign-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:26px;padding-top:16px;border-top:1px solid var(--line);
+}
+.about-sign-row .about-sign{margin:0;padding:0;border:0}
+
+/* 히어로 */
+.greet-hero{
+  position:relative;overflow:hidden;background:var(--paper-hero);
+  border-bottom:1px solid var(--line);padding:82px 0 66px;
+}
+.greet-hero-bg{position:absolute;inset:0;pointer-events:none}
+.greet-hero__inner{max-width:760px;margin:0 auto;text-align:center}
+.greet-title{
+  color:var(--ink);font-size:clamp(28px,3.7vw,44px);line-height:1.34;
+  letter-spacing:-.03em;margin-top:24px;
+}
+.greet-hero__lead{margin-top:16px;font-size:14.5px;line-height:1.95;color:var(--ink-3)}
+
+/* 본문 */
+.section--greet{background:var(--paper-white)}
+.greet-grid{
+  display:grid;grid-template-columns:.76fr 1.24fr;gap:34px;align-items:start;
+  max-width:1020px;margin:0 auto;
+}
+
+/* 대표 프로필 자리 */
+.greet-profile{
+  background:var(--paper-card);border:1px solid var(--line);border-radius:4px;
+  padding:28px 26px 22px;text-align:center;box-shadow:var(--shadow-sm);
+  position:sticky;top:98px;
+}
+.greet-photo{
+  position:relative;aspect-ratio:4/4.6;display:grid;place-items:center;
+  background:var(--paper-hero);border:1px solid var(--line);border-radius:2px;
+  box-shadow:inset 0 0 0 6px var(--paper-card),inset 0 0 0 7px rgba(232,152,56,.28);
+}
+.greet-photo__seal{
+  font-family:var(--serif);font-size:52px;line-height:1;color:var(--amber);
+  opacity:.55;letter-spacing:0;
+}
+.greet-photo__line{
+  position:absolute;left:50%;bottom:20px;width:38px;height:1px;margin-left:-19px;
+  background:var(--amber-line);
+}
+.greet-name{
+  font-family:var(--serif);font-size:24px;color:var(--ink);letter-spacing:.02em;
+  margin-top:20px;line-height:1.3;
+}
+.greet-role{font-size:12px;letter-spacing:.06em;color:var(--amber-ink);margin-top:6px}
+.greet-facts{margin-top:18px;border-top:1px solid var(--line-soft);text-align:left}
+.greet-facts li{
+  padding:12px 0 11px;border-bottom:1px solid var(--line-soft);
+  display:grid;grid-template-columns:38px 1fr;gap:1px 8px;align-items:baseline;
+}
+.greet-facts span{font-size:10px;letter-spacing:.14em;color:var(--ink-muted);grid-row:span 2}
+.greet-facts b{font-family:var(--serif);font-size:14.5px;color:var(--ink-2);font-weight:700;letter-spacing:0}
+.greet-facts em{font-style:normal;font-size:11.5px;color:var(--ink-muted);line-height:1.6}
+.greet-profile__note{
+  margin-top:14px;font-size:11px;line-height:1.7;color:var(--ink-muted);
+}
+
+/* 인사말 본문 카드 */
+.greet-letter{
+  position:relative;background:var(--paper-hero);border:1px solid var(--line);
+  border-radius:4px;padding:44px 44px 36px;box-shadow:var(--shadow-sm);
+}
+.greet-letter::before{
+  content:"";position:absolute;inset:9px;border:1px solid rgba(232,152,56,.26);
+  border-radius:2px;pointer-events:none;
+}
+.greet-letter__label{
+  font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--amber-ink);
+}
+.greet-letter__title{
+  font-size:clamp(20px,2.2vw,26px);line-height:1.6;letter-spacing:-.02em;margin-top:14px;
+}
+.greet-letter__body{margin-top:8px}
+.greet-letter__body p{
+  font-family:var(--serif);font-size:15px;line-height:2.05;color:var(--ink-soft);
+  margin-top:18px;
+}
+.greet-sign{
+  margin-top:32px;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;align-items:baseline;justify-content:flex-end;gap:12px;
+  font-family:var(--serif);font-size:12.5px;color:var(--ink-muted);
+}
+.greet-sign b{font-size:18px;color:var(--ink);letter-spacing:.08em}
+
+/* 페이지 하단 안내 · 링크 */
+.greet-foot{
+  max-width:1020px;margin:34px auto 0;display:flex;align-items:center;
+  justify-content:space-between;gap:18px;flex-wrap:wrap;
+}
+.greet-note{
+  flex:1 1 420px;font-size:12px;line-height:1.8;color:var(--ink-muted);
+  border-left:2px solid var(--amber-line);padding:2px 0 2px 14px;
+}
+.greet-links{display:flex;gap:9px;flex-wrap:wrap}
+
+@media (min-width:1021px) and (max-width:1200px){
+  .brand-text small{display:none}
+  .site-nav{gap:16px}
+  .site-nav a{font-size:13.5px}
+}
+
+/* 태블릿 폭 — 머리글을 모바일과 같은 2줄 메뉴로 */
+@media (min-width:761px) and (max-width:1020px){
+  .head-inner{height:auto;padding-top:12px;padding-bottom:10px;flex-wrap:wrap;gap:10px}
+  .brand-text small{display:none}
+  .site-nav{
+    order:3;width:100%;gap:18px;overflow-x:auto;margin-left:0;
+    padding:4px 0 2px;border-top:1px solid var(--line-soft);
+    scrollbar-width:none;
+  }
+  .site-nav::-webkit-scrollbar{display:none}
+  .site-nav a{font-size:13.5px;white-space:nowrap;color:var(--ink-muted)}
+  .head-cta{margin-left:auto;padding:9px 14px;font-size:12.5px}
+}
+
+@media (max-width:1020px){
+  .site-nav{gap:18px}
+  .greet-grid{grid-template-columns:1fr;gap:24px;max-width:720px}
+  .greet-profile{position:static;display:grid;grid-template-columns:150px 1fr;gap:0 20px;
+    text-align:left;align-items:start}
+  .greet-photo{grid-row:span 3}
+  .greet-name{margin-top:0;font-size:21px}
+  .greet-facts{margin-top:12px}
+  .greet-profile__note{margin-top:10px}
+}
+
+@media (max-width:760px){
+  .greet-hero{padding:56px 0 46px}
+  .greet-title{font-size:26px;margin-top:18px}
+  .greet-hero__lead{font-size:13.5px;margin-top:12px}
+  .br-pc{display:none}
+  .greet-profile{grid-template-columns:1fr;text-align:center;padding:22px 18px 18px}
+  .greet-photo{grid-row:auto;aspect-ratio:4/3.4;max-width:230px;margin:0 auto}
+  .greet-name{font-size:22px;margin-top:16px}
+  .greet-facts{text-align:left;margin-top:14px}
+  .greet-letter{padding:30px 20px 26px}
+  .greet-letter::before{inset:7px}
+  .greet-letter__title{font-size:19px;margin-top:10px}
+  .greet-letter__body p{font-size:14px;line-height:1.98;margin-top:15px}
+  .greet-sign{margin-top:26px;padding-top:14px}
+  .greet-sign b{font-size:16px}
+  .greet-foot{margin-top:24px;gap:14px}
+  .greet-note{flex:1 1 100%;font-size:11.5px}
+  .greet-links{width:100%}
+  .greet-links .btn{flex:1;min-width:140px}
+}
