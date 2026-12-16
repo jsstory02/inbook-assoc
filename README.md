@@ -110,7 +110,7 @@ preview-*.png        확인용 화면 캡처(데스크톱 1280 / 모바일 390)
 | GitHub 저장소 | <https://github.com/jsstory02/inbook-assoc> |
 | Git 자동 배포 | **연결 안 됨** — Vercel의 GitHub 앱이 이 저장소에 접근 권한이 없어 대시보드에서 저장소를 추가해야 함 |
 
-수동 재배포(토큰은 볼트의 `VERCEL_TOKEN`, 프로젝트 범위·1일 만료). **2026-12-16 현재 볼트의 토큰이 만료되어 배포가 403으로 막힘 — 새 토큰 필요:**
+수동 재배포(2026-12-16에는 볼트의 기존 `VERCEL_TOKEN`이 만료돼 403이 났고, 사용자가 넣어 준 `VERCEL_DEPLOY_TOKEN`으로 배포했습니다):
 
 ```bash
 vercel deploy --prod --yes --scope reading-club2 --token "$VERCEL_TOKEN"
