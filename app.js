@@ -622,6 +622,7 @@
     no_session: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
     not_admin: '관리자만 볼 수 있습니다.',
     bad_status: '알 수 없는 상태입니다.',
+    not_found_inquiry: '문의를 찾을 수 없습니다. 이미 삭제되었을 수 있습니다.',
     self: '본인 계정은 반려할 수 없습니다.',
     intro_long: '한 줄 소개는 60자 이내로 적어 주세요.',
     bad_levels: '수업 대상은 초등 · 중등 · 고등 중에서 골라 주세요.',
@@ -1153,6 +1154,7 @@
       (isNew
         ? '<button class="btn btn--amber btn--sm" type="button" data-inq-mark="' + escA(q.id) + '" data-status="done">답변 완료로 표시</button>'
         : '<button class="btn btn--line btn--sm" type="button" data-inq-mark="' + escA(q.id) + '" data-status="new">새 문의로 되돌리기</button>') +
+      '<button class="btn btn--sm inq-del" type="button" data-inq-del="' + escA(q.id) + '" aria-label="이 수업 문의 삭제">삭제</button>' +
       '</div></article>';
     return html;
   }
@@ -1168,7 +1170,7 @@
     } else {
       html += '<div class="inq-list">' + list.map(inquiryCard).join('') + '</div>';
     }
-    html += '<p class="inq-note">※ 연락처는 해당 선생님과 협회 관리자만 확인합니다.</p>' +
+    html += '<p class="inq-note">※ 연락처는 해당 선생님과 협회 관리자만 확인합니다. 삭제한 문의는 복구할 수 없습니다.</p>' +
       '<div class="form-actions form-actions--end">' +
       '<button class="btn btn--line" type="button" data-act="profile">내 프로필</button>' +
       '<button class="btn btn--line" type="button" data-act="close">닫기</button></div>';
@@ -1221,6 +1223,36 @@
       state.inqNew = state.inquiries.filter(function (i) { return i.status === 'new'; }).length;
       renderBar();
       modalBody.innerHTML = renderInquiries(state.inquiries, !!(s.member && s.member.is_admin));
+    }).catch(function () {
+      Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+      toast('서버에 닿지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+
+  function doInquiryDelete(btn) {
+    var s = state.session;
+    if (!s) { viewLogin(); return; }
+    var id = btn.getAttribute('data-inq-del');
+    var row = btn.closest('.inq');
+    if (!window.confirm('이 수업 문의를 삭제할까요? 삭제한 문의는 복구할 수 없습니다.')) return;
+    var btns = row ? row.querySelectorAll('button') : [btn];
+    Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+    rpc('assoc_inquiry_delete', { p_token: s.token, p_id: id }).then(function (res) {
+      if (!res || !res.ok) {
+        Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+        if (res && res.error === 'no_session') { toast(ERRORS.no_session); return; }
+        state.inquiries = (state.inquiries || []).filter(function (q) { return q.id !== id; });
+        state.inqNew = state.inquiries.filter(function (i) { return i.status === 'new'; }).length;
+        renderBar();
+        modalBody.innerHTML = renderInquiries(state.inquiries, !!(s.member && s.member.is_admin));
+        toast(ERRORS.not_found_inquiry);
+        return;
+      }
+      state.inquiries = (state.inquiries || []).filter(function (q) { return q.id !== id; });
+      state.inqNew = state.inquiries.filter(function (i) { return i.status === 'new'; }).length;
+      renderBar();
+      modalBody.innerHTML = renderInquiries(state.inquiries, !!(s.member && s.member.is_admin));
+      toast('수업 문의를 삭제했습니다.');
     }).catch(function () {
       Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
       toast('서버에 닿지 못했습니다. 잠시 후 다시 시도해 주세요.');
@@ -1367,6 +1399,8 @@
         if (actBtn) { handleAct(actBtn.getAttribute('data-act'), actBtn); return; }
         var inqBtn = e.target.closest('[data-inq-mark]');
         if (inqBtn) { doInquiryMark(inqBtn); return; }
+        var inqDelBtn = e.target.closest('[data-inq-del]');
+        if (inqDelBtn) { doInquiryDelete(inqDelBtn); return; }
         var decBtn = e.target.closest('[data-decide]');
         if (decBtn) { doDecide(decBtn); }
       });

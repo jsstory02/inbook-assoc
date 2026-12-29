@@ -133,6 +133,15 @@ preview-*.png        확인용 화면 캡처(데스크톱 1280 / 모바일 390)
 - 준회원·정회원 카드 높이·하단 가입 대상/자격 요건 줄맞춤(`align-items:stretch`, `.tier-foot` 최소 높이).
 - 회비 나눔 안내는 `나눔`(장학회) 섹션에만 남기고 소개 배지·회원 등급 아래 문구·CTA 문구·대표 인사말 한 문단을 삭제. 인문고전 북클럽 웹앱 설명 카드·미리보기 이미지·푸터 링크 삭제(고여세 프로그램 카드는 유지).
 
+## 2026-12-30 — 받은 수업 문의 삭제
+
+사용자 요청: "받은 수업 문의는 삭제 가능하게 해줘. 운영자는 어디서 이걸 확인해?"
+
+- **운영자(관리자) 확인 위치**: 홈페이지에서 관리자 계정(이지영, `is_admin=true`)으로 로그인 → 상단 **`받은 수업 문의`** 버튼(미확인 숫자 배지). 관리자에게는 **전체 회원(선생님)에게 온 문의가 `대상 선생님 ○○` 이름과 함께** 보이고, 일반 선생님은 자기에게 온 문의만 보입니다.
+- DB: `migration-2026-12-30-assoc-inquiry-delete.sql` — `assoc_inquiry_delete(p_token text, p_id uuid)` (`security definer`, `search_path = public`, `anon`/`authenticated` 실행 권한). 토큰이 없으면 `no_session`, 본인 문의(`member_id = me.id`) 또는 관리자(`me.is_admin`)만 삭제, 아니면 `not_found`(행 유지). `assoc_inquiries` RLS·직접 접근 권한 회수는 그대로.
+- 화면: 받은 수업 문의 카드 하단 오른쪽에 조용한 **`삭제`** 버튼(`.inq-del`) 추가 — `답변 완료로 표시`/`새 문의로 되돌리기` 옆. 클릭 시 확인창 `이 수업 문의를 삭제할까요? 삭제한 문의는 복구할 수 없습니다.` → 취소하면 그대로, 확인하면 `assoc_inquiry_delete` 호출 → 목록·`미확인 N건`·상단 버튼 배지 즉시 갱신, 토스트 `수업 문의를 삭제했습니다.` 이미 지워진 문의면 `문의를 찾을 수 없습니다. 이미 삭제되었을 수 있습니다.` 안내 후 목록 갱신. 안내문에 `삭제한 문의는 복구할 수 없습니다.` 추가.
+- 로컬 검증: `check/2026-12-30/test_delete_local.py`(PGlite, ALL LOCAL SQL CHECKS PASSED — 본인 삭제 OK, 관리자 타인 문의 삭제 OK, 일반 교사 타인 문의 삭제 `not_found`·행 유지, 비로그인 `no_session`, anon 직접 DELETE 거부), `check/2026-12-30/delete_ui_test.py`(Playwright — 데스크톱 일반 교사·관리자·모바일 390, ALL PASS). 결과 `check/2026-12-30/local-sql-result.json`·`delete-ui-result.json`, 캡처 `check/2026-12-30/shots/`, 확인용 이미지 `downloads/협회-받은문의-삭제버튼.png`(`compose_image.py`로 합성).
+- 라이브 적용·검증: `check/2026-12-30/apply_delete_live.py`(일회용 `SUPABASE_ACCESS_TOKEN`, 임시 회원·임시 문의 2건만 만들어 RPC 확인 후 정리·이지영님 token/updated_at 원복, `live-apply-result.json` — LIVE APPLY + RPC CHECKS PASSED), `check/2026-12-30/live_delete_verify.py`(`live-delete-result.json` — LIVE ALL PASS).
 
 ## 배포
 
@@ -162,6 +171,8 @@ VERCEL_TOKEN="$VERCEL_TOKEN" python3 check/deploy.py production   # 미리보기
 2026-12-29 배포: `dpl_HR5wY9xLSN7XvNGyoHpC2osg8aXH` (프로덕션, `inbook-assoc.vercel.app`). 이전에 볼트에 있던 `VERCEL_TOKEN`은 만료(403 invalidToken)되어 일회용 `VERCEL_TOKEN_DEPLOY`로 배포한 뒤 두 토큰 모두 볼트에서 삭제했습니다.
 
 2026-12-29 저녁 재배포(수업 문의 학생 이름·선택 변경): `dpl_H2a3LanpcqJYPQenNikt6tGvFfrx` (프로덕션 READY, 별칭 `inbook-assoc.vercel.app`). 일회용 `VERCEL_TOKEN_DEPLOY`로 배포 즉시 `vault delete-secret VERCEL_TOKEN_DEPLOY`로 삭제(볼트 명명 시크릿 0개). 라이브 검증 `check/2026-12-29/live_inquiry_name_verify.py` — `LIVE ALL PASS`(app.js·styles.css 로컬과 SHA-1 일치, 라이브 모달 '학생 이름 선택'·'회신받을 연락처 필수', 빈 이름 제출 시 `p_parent_name='미기재'`, 받은 문의 '박서우 학생'·'(이름 미기재)' 표시, 콘솔 오류 0).
+
+2026-12-30 배포(받은 수업 문의 삭제): DB 마이그레이션을 일회용 `SUPABASE_ACCESS_TOKEN`으로 적용·검증 후 즉시 `vault delete-secret SUPABASE_ACCESS_TOKEN`, 이어 `dpl_BTAWXKjHujgXJBeX8msdQYxRfuqy` (프로덕션 READY, 별칭 `inbook-assoc.vercel.app`) 배포 후 즉시 `vault delete-secret VERCEL_TOKEN_DEPLOY`(볼트 명명 시크릿 0개 확인). 라이브 검증 `check/2026-12-30/live_delete_verify.py` — `LIVE ALL PASS`(app.js·styles.css 로컬과 SHA-1 일치, 라이브 카드 '답변 완료로 표시'+'삭제' 버튼, 확인창 문구, 취소 시 변화 없음·확인 시 목록/배지 갱신, 관리자 전체 문의 삭제, 실제 DB `assoc_inquiry_delete` 잘못된 토큰 → `no_session`, 콘솔 오류 0 · 가로 넘침 0). 실제 DB 문의 1건은 그대로 보존(임시 행만 사용 후 정리).
 
 ## 확인 방법
 
