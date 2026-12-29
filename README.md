@@ -161,6 +161,8 @@ VERCEL_TOKEN="$VERCEL_TOKEN" python3 check/deploy.py production   # 미리보기
 
 2026-12-29 배포: `dpl_HR5wY9xLSN7XvNGyoHpC2osg8aXH` (프로덕션, `inbook-assoc.vercel.app`). 이전에 볼트에 있던 `VERCEL_TOKEN`은 만료(403 invalidToken)되어 일회용 `VERCEL_TOKEN_DEPLOY`로 배포한 뒤 두 토큰 모두 볼트에서 삭제했습니다.
 
+2026-12-29 저녁 재배포(수업 문의 학생 이름·선택 변경): `dpl_H2a3LanpcqJYPQenNikt6tGvFfrx` (프로덕션 READY, 별칭 `inbook-assoc.vercel.app`). 일회용 `VERCEL_TOKEN_DEPLOY`로 배포 즉시 `vault delete-secret VERCEL_TOKEN_DEPLOY`로 삭제(볼트 명명 시크릿 0개). 라이브 검증 `check/2026-12-29/live_inquiry_name_verify.py` — `LIVE ALL PASS`(app.js·styles.css 로컬과 SHA-1 일치, 라이브 모달 '학생 이름 선택'·'회신받을 연락처 필수', 빈 이름 제출 시 `p_parent_name='미기재'`, 받은 문의 '박서우 학생'·'(이름 미기재)' 표시, 콘솔 오류 0).
+
 ## 확인 방법
 
 ```bash
