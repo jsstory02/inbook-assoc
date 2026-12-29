@@ -49,6 +49,8 @@
     { id: 'closed', label: '마감' }, { id: 'wait', label: '대기 문의' }];
   var INTRO_MAX = 60;
   var INQUIRY_MAX = 500;
+  /* 학생 이름을 비워 두고 보낸 문의에 저장하는 값 (DB assoc_inquiry_submit은 이름 2~40자를 요구) */
+  var INQ_UNNAMED = '미기재';
 
   /* ---------------- state ---------------- */
   var members = [];                     // 승인된 정회원 (지도에 표시)
@@ -628,7 +630,7 @@
     bad_cohort: '리딩존 수료 기수는 1~99 사이 숫자로 적어 주세요.',
     bad_recruit: '모집 상태 값이 올바르지 않습니다. 다시 골라 주세요.',
     not_member: '지금은 문의를 받을 수 없는 선생님입니다.',
-    parent_name: '학부모 성함을 두 글자 이상 적어 주세요.',
+    parent_name: '학생 이름은 두 글자 이상 적어 주세요. 이름 없이 보내려면 비워 두세요.',
     contact: '회신받을 연락처(전화번호 또는 이메일)를 정확히 적어 주세요.',
     level: '아이 학년을 다시 골라 주세요.',
     mode: '희망 방식을 다시 골라 주세요.',
@@ -1046,7 +1048,7 @@
     });
   }
 
-  /* ---------------- 수업 문의 (학부모 → 선생님) ---------------- */
+  /* ---------------- 수업 문의 (학부모가 학생 이름으로 → 선생님) ---------------- */
   function validContact(v) {
     if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v)) return true;
     if (!/^[0-9()+\-. ]+$/.test(v)) return false;
@@ -1070,7 +1072,7 @@
       '<form id="f-inquiry" class="mform" novalidate data-member="' + escA(p.id) + '">' +
       '<label class="field"><span>대상 선생님</span><input type="text" name="teacher" value="' + escA(p.name) + '" readonly></label>' +
       '<div class="field-row">' +
-      '<label class="field"><span>학부모 성함 <i>필수</i></span><input type="text" name="parent_name" autocomplete="name" placeholder="예: 김민지"></label>' +
+      '<label class="field"><span>학생 이름 <i>선택</i></span><input type="text" name="parent_name" autocomplete="off" maxlength="40" placeholder="예: 박서우"></label>' +
       '<label class="field"><span>회신받을 연락처 <i>필수</i></span><input type="text" name="contact" placeholder="전화번호 또는 이메일"></label>' +
       '</div>' +
       '<div class="field-row">' +
@@ -1082,7 +1084,7 @@
       '<label class="field"><span>문의 내용 <i>필수</i><em class="char-count" data-count>0 / ' + INQUIRY_MAX + '</em></span>' +
       '<textarea name="body" rows="5" maxlength="' + INQUIRY_MAX + '" data-max="' + INQUIRY_MAX + '" ' +
       'placeholder="아이 학년, 읽고 있는 책, 원하는 수업 시간 등을 적어 주세요."></textarea></label>' +
-      '<p class="field-hint">남기신 연락처는 해당 선생님과 협회 관리자만 확인합니다.</p>' +
+      '<p class="field-hint">학생 이름은 비워 두셔도 되고, 회신받을 연락처는 꼭 적어 주세요. 남기신 연락처는 해당 선생님과 협회 관리자만 확인합니다.</p>' +
       '<p class="form-error" data-err role="alert"></p>' +
       '<div class="form-actions"><button class="btn btn--amber" type="submit">문의 보내기</button>' +
       '<button class="btn btn--line" type="button" data-act="close">닫기</button></div>' +
@@ -1096,10 +1098,10 @@
   function doInquiry(form) {
     var errEl = form.querySelector('[data-err]');
     var teacherId = form.getAttribute('data-member');
-    var parentName = form.parent_name.value.trim();
+    var nameRaw = form.parent_name.value.trim();
     var contact = form.contact.value.trim();
     var body = form.body.value.trim();
-    if (parentName.length < 2) { errEl.textContent = ERRORS.parent_name; return; }
+    if (nameRaw.length === 1) { errEl.textContent = ERRORS.parent_name; return; }
     if (!validContact(contact)) { errEl.textContent = ERRORS.contact; return; }
     if (body.length < 5 || body.length > INQUIRY_MAX) { errEl.textContent = ERRORS.body; return; }
     var btn = form.querySelector('button[type="submit"]');
@@ -1107,7 +1109,7 @@
     errEl.textContent = '';
     rpc('assoc_inquiry_submit', {
       p_member_id: teacherId,
-      p_parent_name: parentName,
+      p_parent_name: nameRaw || INQ_UNNAMED,
       p_contact: contact,
       p_level: formRadio(form, 'inq_level'),
       p_mode: formRadio(form, 'inq_mode'),
@@ -1137,8 +1139,12 @@
       meta.push('대상 선생님 ' + esc(q.member_name));
     }
     var isNew = q.status === 'new';
+    var hasName = q.parent_name && q.parent_name !== INQ_UNNAMED;
     var html = '<article class="inq' + (isNew ? ' is-new' : '') + '">';
-    html += '<div class="inq-head"><b>' + esc(q.parent_name) + '</b>' +
+    html += '<div class="inq-head">' +
+      (hasName
+        ? '<b>' + esc(q.parent_name) + '</b><span class="inq-who">학생</span>'
+        : '<b class="inq-noname">(이름 미기재)</b>') +
       '<span class="inq-st">' + (isNew ? '새 문의' : '답변 완료') + '</span>' +
       '<span class="inq-date">' + esc(fmtDate(q.created_at)) + '</span></div>';
     html += '<p class="inq-meta">' + meta.join(' · ') + '</p>';
@@ -1155,7 +1161,7 @@
     var n = list.filter(function (q) { return q.status === 'new'; }).length;
     var html = '<p class="modal-kicker">Inquiries</p>' +
       '<h3 class="modal-title">받은 수업 문의 <span class="inq-count">미확인 ' + n + '건</span></h3>' +
-      '<p class="modal-lead">학부모님이 남긴 수업 문의입니다. 답변을 마치면 <b>답변 완료</b>로 표시해 두세요.' +
+      '<p class="modal-lead">학부모님이 남긴 수업 문의입니다. 이름을 적지 않은 문의는 (이름 미기재)로 표시됩니다. 답변을 마치면 <b>답변 완료</b>로 표시해 두세요.' +
       (isAdmin ? ' 관리자에게는 전체 회원의 문의가 보입니다.' : '') + '</p>';
     if (!list.length) {
       html += '<div class="inq-empty">아직 받은 수업 문의가 없습니다.<br>선생님 프로필의 <b>수업 문의 남기기</b> 버튼으로 학부모님이 문의를 남길 수 있습니다.</div>';

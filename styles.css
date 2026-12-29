@@ -1265,6 +1265,8 @@ html.modal-open{overflow:hidden}
 .inq.is-new{border-left:3px solid var(--amber)}
 .inq-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .inq-head b{font-family:var(--serif);font-size:15px;color:var(--ink)}
+.inq-who{font-size:11px;color:var(--ink-muted);margin-left:-3px}
+.inq-head b.inq-noname{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ink-muted)}
 .inq-date{margin-left:auto;font-size:11px;color:var(--ink-muted)}
 .inq-st{font-size:10.5px;border-radius:2px;padding:1px 6px;line-height:1.6;background:#F5F3ED;color:var(--ink-muted);border:1px solid var(--line)}
 .inq.is-new .inq-st{background:var(--amber-tint);color:var(--amber-ink);border-color:rgba(232,152,56,.5)}
