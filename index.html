@@ -87,12 +87,6 @@
             <p class="about-sign">인문고전독서지도사협회</p>
             <a class="link-arrow" href="/greeting">대표 인사말 읽기 →</a>
           </div>
-          <div class="share-badge">
-            <span class="share-badge__ico" aria-hidden="true">🤲</span>
-            <p><b>회비는 운영에 필요한 몫을 빼고, 나머지 전액을 이웃과 나눕니다.</b><br>
-            협회에 모인 회비는 꼭 필요한 곳에만 쓰고, 남은 마음은 도움이 필요한 이웃에게 이어 갑니다.
-            <a href="#sharing">나눔 안내 보기 →</a></p>
-          </div>
         </div>
 
         <ul class="value-list">
@@ -144,6 +138,12 @@
             <span class="map-title">정회원 지도</span>
             <span class="map-hover" id="mapHover" aria-live="polite">지역을 눌러 보세요</span>
           </div>
+          <div class="mode-filter" id="modeFilter" role="group" aria-label="수업 방식으로 선생님 찾기">
+            <span class="mode-filter__label">수업 방식</span>
+            <button type="button" class="mseg is-active" data-mode="all" aria-pressed="true">전체</button>
+            <button type="button" class="mseg" data-mode="online" aria-pressed="false">온라인 가능</button>
+            <button type="button" class="mseg" data-mode="offline" aria-pressed="false">오프라인</button>
+          </div>
           <div class="map-stage">
             <div id="mapWrap" class="map-wrap"></div>
             <p class="map-caption">
@@ -160,7 +160,7 @@
 
       <p class="note">
         ※ 지도에는 <b>정회원 선생님이 직접 작성하고 관리자가 승인한 프로필</b>만 표시됩니다.
-        게시되는 내용은 이름 · 지역 · 활동 분야 · 소개 · 링크뿐이며, 접속 코드는 되돌릴 수 없게 변환해 저장하여 누구에게도 보이지 않습니다.
+        게시되는 내용은 이름 · 지역 · 수업 대상 · 수업 방식 · 역할/자격 · 모집 상태 · 한 줄 소개 · 링크뿐이며, 접속 코드는 되돌릴 수 없게 변환해 저장하여 누구에게도 보이지 않습니다.
       </p>
     </div>
   </section>
@@ -172,6 +172,10 @@
         <p class="kicker"><span class="k-line"></span>Certification<span class="k-line"></span></p>
         <h2>인문고전독서지도사 자격증 과정</h2>
         <p class="sec-lead">리딩존의 인문고전독서지도사 과정은 2020년 7월에 시작해 2026년 3월 20기를 맞이한 <b>총 6개월 과정</b>입니다.<br>각 단계의 도서를 함께 읽고 공동탐구토론으로 아이들과 수업하는 방법을 익힙니다.</p>
+        <div class="cert-apply">
+          <a class="btn btn--amber" href="https://blog.naver.com/sumkimi" target="_blank" rel="noopener">자격증 과정 신청하기 →</a>
+          <p class="cert-apply__note">리딩존 블로그에서 모집 일정과 신청 방법을 안내합니다.</p>
+        </div>
       </header>
 
       <div class="cert-facts">
@@ -289,43 +293,94 @@
         <div class="book-grid">
           <article class="book-group">
             <header><span class="book-stage">새싹 단계</span><small>4권</small></header>
-            <ul>
-              <li>행복한 왕자</li>
-              <li>꽃들에게 희망을</li>
-              <li>파브르 식물 이야기</li>
-              <li>호두까기 인형</li>
+            <ul class="book-list">
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/haengbok-wangja.jpg" alt="행복한 왕자 표지" loading="lazy" width="500" height="709"></figure>
+                <p class="book-title">행복한 왕자</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/kkotdeurege-himang.jpg" alt="꽃들에게 희망을 표지" loading="lazy" width="500" height="644"></figure>
+                <p class="book-title">꽃들에게 희망을</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/fabre-sikmul.jpg" alt="파브르 식물 이야기 표지" loading="lazy" width="500" height="673"></figure>
+                <p class="book-title">파브르 식물 이야기</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/hodukagi-inhyeong.jpg" alt="호두까기 인형 표지" loading="lazy" width="500" height="741"></figure>
+                <p class="book-title">호두까기 인형</p>
+              </li>
             </ul>
           </article>
           <article class="book-group">
             <header><span class="book-stage">나무 단계</span><small>4권</small></header>
-            <ul>
-              <li>헬렌 켈러</li>
-              <li>톰 소여의 모험</li>
-              <li>열하일기</li>
-              <li>탈무드</li>
+            <ul class="book-list">
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/hellen-keller.jpg" alt="헬렌 켈러 표지" loading="lazy" width="500" height="662"></figure>
+                <p class="book-title">헬렌 켈러</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/tom-sawyer.jpg" alt="톰 소여의 모험 표지" loading="lazy" width="500" height="751"></figure>
+                <p class="book-title">톰 소여의 모험</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/yeolha-ilgi.jpg" alt="열하일기 표지" loading="lazy" width="500" height="612"></figure>
+                <p class="book-title">열하일기</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/talmud.jpg" alt="탈무드 표지" loading="lazy" width="500" height="742"></figure>
+                <p class="book-title">탈무드</p>
+              </li>
             </ul>
           </article>
           <article class="book-group">
             <header><span class="book-stage">열매 단계</span><small>4권</small></header>
-            <ul>
-              <li>한국 단편소설 40</li>
-              <li>쉽게 읽는 백범일지</li>
-              <li>지킬 박사와 하이드</li>
-              <li>셰익스피어 4대 비극</li>
+            <ul class="book-list">
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/hanguk-danpyeon-40.jpg" alt="한국 단편소설 40 표지" loading="lazy" width="500" height="741"></figure>
+                <p class="book-title">한국 단편소설 40</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/baekbeom-ilji.jpg" alt="쉽게 읽는 백범일지 표지" loading="lazy" width="500" height="720"></figure>
+                <p class="book-title">쉽게 읽는 백범일지</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/jekyll-hyde.jpg" alt="지킬 박사와 하이드 표지" loading="lazy" width="500" height="741"></figure>
+                <p class="book-title">지킬 박사와 하이드</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/shakespeare-4.jpg" alt="셰익스피어 4대 비극 표지" loading="lazy" width="500" height="709"></figure>
+                <p class="book-title">셰익스피어 4대 비극</p>
+              </li>
             </ul>
           </article>
           <article class="book-group book-group--world">
-            <header><span class="book-stage">동서양 세계관</span></header>
-            <ul>
-              <li>명심보감 <em>새싹 · 나무 단계에서 매주</em></li>
-              <li>논어 <em>열매 단계에서 매주</em></li>
-              <li>교양 있는 우리 아이를 위한 세계 역사 이야기 1 <em>고대편</em></li>
-              <li>이윤기의 그리스 로마 신화 1</li>
-              <li>두란노 이야기 성경</li>
+            <header><span class="book-stage">동서양 세계관</span><small>5권</small></header>
+            <ul class="book-list">
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/myeongsim-bogam.jpg" alt="명심보감 표지" loading="lazy" width="500" height="852"></figure>
+                <p class="book-title">명심보감<em>새싹 · 나무 단계에서 매주</em></p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/noneo.jpg" alt="논어 표지" loading="lazy" width="500" height="758"></figure>
+                <p class="book-title">논어<em>열매 단계에서 매주</em></p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/world-history-1.jpg" alt="교양 있는 우리 아이를 위한 세계 역사 이야기 1 표지" loading="lazy" width="500" height="642"></figure>
+                <p class="book-title">교양 있는 우리 아이를 위한 세계 역사 이야기 1<em>고대편</em></p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/lee-yoongi-myth-1.jpg" alt="이윤기의 그리스 로마 신화 1 표지" loading="lazy" width="500" height="724"></figure>
+                <p class="book-title">이윤기의 그리스 로마 신화 1</p>
+              </li>
+              <li class="book-item">
+                <figure class="book-cover"><img src="assets/books/duranno-story-bible.jpg" alt="두란노 이야기 성경 표지" loading="lazy" width="500" height="735"></figure>
+                <p class="book-title">두란노 이야기 성경</p>
+              </li>
             </ul>
           </article>
         </div>
-        <p class="book-note">※ 명심보감과 논어는 각 단계에서 매주 함께 읽는 책이며, 위 도서는 리딩존 20기 모집 공지(2026년 2월)에 실린 목록을 그대로 옮겼습니다. 도서와 일정은 기수마다 달라질 수 있습니다.</p>
+        <p class="book-note">※ 명심보감과 논어는 각 단계에서 매주 함께 읽는 책이며, 위 도서는 리딩존 20기 모집 공지(2026년 2월)에 실린 목록을 그대로 옮겼습니다. 도서와 일정은 기수마다 달라질 수 있으며, 표지는 알라딘 도서 정보의 표지 이미지를 사용했습니다.</p>
       </div>
 
       <div class="cert-who">
@@ -343,7 +398,6 @@
         <p>※ 과정·도서 안내는 리딩존 20기 모집 공지(2026년 2월)를 기준으로 옮겼으며, 기수마다 도서와 일정이 달라질 수 있습니다.
         모집 일정은 리딩존 블로그에서 확인하실 수 있습니다.
         협회 회원 가입은 <b>인문고전독서지도사 자격증을 보유한 분</b>을 대상으로 합니다.</p>
-        <a class="link-arrow" href="https://blog.naver.com/sumkimi" target="_blank" rel="noopener">리딩존 블로그에서 보기</a>
       </div>
     </div>
   </section>
@@ -422,7 +476,6 @@
         </article>
       </div>
 
-      <p class="fee-note">💛 <b>회비는 운영에 필요한 몫을 빼고, 나머지 전액을 도움이 필요한 이웃과 나눕니다.</b> <a href="#sharing">나눔 안내 보기 →</a></p>
     </div>
   </section>
 
@@ -432,7 +485,7 @@
       <header class="sec-head">
         <p class="kicker"><span class="k-line"></span>Programs<span class="k-line"></span></p>
         <h2>협회와 함께하는 프로그램</h2>
-        <p class="sec-lead">협회의 공식 프로그램은 온라인 독서모임 <b>〈고전으로 여는 세상〉</b> 하나입니다.<br>고여세의 모둠 수업은 테이블리더 전용 인문고전 북클럽 웹앱으로 운영됩니다.</p>
+        <p class="sec-lead">협회의 공식 프로그램은 온라인 독서모임 <b>〈고전으로 여는 세상〉</b> 하나입니다.</p>
       </header>
 
       <div class="prog-main">
@@ -464,25 +517,6 @@
             <a class="link-arrow" href="https://linktr.ee/goyeose" target="_blank" rel="noopener">신청·문의 링크</a>
           </div>
         </article>
-
-        <aside class="prog-side">
-          <p class="prog-side__limit">고여세 테이블리더 한정</p>
-          <h3>인문고전 북클럽 웹앱</h3>
-          <p class="prog-side__desc">
-            고여세 모둠 수업은 이 웹앱으로 운영됩니다.
-            반별 도서 목록, 아이들의 질문과 글, 실시간 퀴즈, 문집까지 한곳에 모입니다.
-          </p>
-          <ul class="feature-list">
-            <li>반 · 학생별 질문과 글 보관</li>
-            <li>책 제목으로 찾는 독서 퀴즈</li>
-            <li>반별 문집 만들기</li>
-          </ul>
-          <figure class="prog-side__preview">
-            <img src="assets/bookclub-webapp-preview.png" alt="인문고전 북클럽 웹앱 첫 화면 — 선생님으로 들어가기와 학생으로 참여하기" loading="lazy">
-            <figcaption>인문고전 북클럽 웹앱 첫 화면</figcaption>
-          </figure>
-          <p class="prog-side__note">※ 웹앱 이용 권한은 <b>고여세에서 활동하는 테이블리더</b>에게만 제공됩니다.</p>
-        </aside>
       </div>
     </div>
   </section>
@@ -561,8 +595,7 @@
       </div>
 
       <div class="share-band">
-        <p>아이들에게 고전을 읽히는 일과 어려운 이웃을 돕는 일을, 협회는 같은 자리에서 이어 갑니다.
-        회비는 <b>운영에 필요한 몫만 남기고, 나머지 전액을 나눔</b>으로 이어 갑니다.</p>
+        <p>아이들에게 고전을 읽히는 일과 어려운 이웃을 돕는 일을, 협회는 같은 자리에서 이어 갑니다.</p>
         <a class="link-arrow" href="https://www.instagram.com/goyeose/" target="_blank" rel="noopener">@goyeose에서 보기</a>
       </div>
     </div>
@@ -574,7 +607,6 @@
       <p class="kicker"><span class="k-line"></span>함께하기<span class="k-line"></span></p>
       <h2>고전을 읽는 선생님으로 함께하시겠습니까?</h2>
       <p class="lead">인문고전독서지도사 자격증을 보유한 선생님이 정회원으로 등록하시면, 협회 홈페이지에 선생님의 프로필이 게시됩니다.</p>
-      <p class="cta-share">회비는 운영에 필요한 몫을 빼고, 나머지 전액을 도움이 필요한 이웃과 나눕니다.</p>
       <div class="cta-actions">
         <a class="btn btn--amber" href="#membership">회원 등급 안내</a>
         <a class="btn btn--line" href="#certification">자격증 과정 보기</a>
@@ -611,7 +643,6 @@
         <p><a href="#teachers">정회원 선생님 찾기</a></p>
         <p><a href="/greeting">대표 인사말</a></p>
         <p><a href="#membership">회원 등급 안내</a></p>
-        <p><a href="https://inbookclub.vercel.app" target="_blank" rel="noopener">인문고전 북클럽</a></p>
       </div>
     </div>
   </div>

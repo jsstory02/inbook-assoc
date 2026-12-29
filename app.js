@@ -37,12 +37,26 @@
   var REGION_BY_ID = {};
   REGIONS.forEach(function (r) { REGION_BY_ID[r.id] = r; });
 
+  /* 객관식 프로필 항목 (2026-12-29 개편) — 저장 값은 영문 코드 */
+  var LEVELS = { elem: '초등', mid: '중등', high: '고등' };
+  var MODES = { online: '온라인', offline: '오프라인' };
+  var ROLES = { leader: '테이블리더', study: '연구모임 참여' };
+  var RECRUIT = { open: '수업 모집 중', closed: '마감', wait: '대기 문의' };
+  var LEVEL_OPTS = [{ id: 'elem', label: '초등' }, { id: 'mid', label: '중등' }, { id: 'high', label: '고등' }];
+  var MODE_OPTS = [{ id: 'online', label: '온라인' }, { id: 'offline', label: '오프라인' }];
+  var ROLE_OPTS = [{ id: 'leader', label: '테이블리더' }, { id: 'study', label: '연구모임 참여' }];
+  var RECRUIT_OPTS = [{ id: '', label: '선택 안 함' }, { id: 'open', label: '수업 모집 중' },
+    { id: 'closed', label: '마감' }, { id: 'wait', label: '대기 문의' }];
+  var INTRO_MAX = 60;
+  var INQUIRY_MAX = 500;
+
   /* ---------------- state ---------------- */
   var members = [];                     // 승인된 정회원 (지도에 표시)
-  var state = { loaded: false, error: false, session: null, pending: 0 };
+  var state = { loaded: false, error: false, session: null, pending: 0, inquiries: [], inqNew: 0 };
   var LS_KEY = 'assoc.session.v1';
+  var modeFilter = 'all';               // 'all' | 'online' | 'offline'
 
-  var mapWrap, panel, hoverEl, chipsEl;
+  var mapWrap, panel, hoverEl, chipsEl, modeFilterEl;
 
   /* ---------------- utils ---------------- */
   function esc(s) {
@@ -79,6 +93,11 @@
   }
 
   function memberOf(row) {
+    var levels = toArr(row.levels), modes = toArr(row.modes), roles = toArr(row.roles);
+    var cohort = parseInt(row.cohort, 10);
+    if (!(cohort > 0)) cohort = 0;
+    var recruit = RECRUIT[row.recruit] ? row.recruit : '';
+    var structured = !!(levels.length || modes.length || roles.length || cohort || recruit);
     return {
       id: row.id,
       name: row.name || '',
@@ -86,15 +105,36 @@
       where: row.city || '',
       role: row.role_title || '',
       bio: row.intro || '',
-      programs: splitList(row.programs),
+      legacy: structured ? [] : splitList(row.programs),
+      levels: levels, modes: modes, roles: roles, cohort: cohort, recruit: recruit,
+      structured: structured,
       links: parseLinks(row.link_url),
       status: row.status,
       isAdmin: !!row.is_admin
     };
   }
 
+  function toArr(v) {
+    if (!Array.isArray(v)) return [];
+    return v.map(function (x) { return String(x).trim(); }).filter(function (x) { return x; });
+  }
+
+  /* 수업 방식 필터 */
+  function modeMatch(p) {
+    if (modeFilter === 'all') return true;
+    return p.modes.indexOf(modeFilter) >= 0;
+  }
+  function filterLabel() {
+    if (modeFilter === 'online') return '온라인 가능';
+    if (modeFilter === 'offline') return '오프라인';
+    return '';
+  }
+  function visibleMembers() {
+    return members.filter(modeMatch);
+  }
+
   function profilesOf(regionId) {
-    return members.filter(function (p) { return p.region === regionId; });
+    return members.filter(function (p) { return p.region === regionId && modeMatch(p); });
   }
   function countOf(regionId) { return profilesOf(regionId).length; }
 
@@ -187,6 +227,23 @@
       chips[m].classList.toggle('is-active', on);
       chips[m].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    if (modeFilterEl) {
+      var segs = modeFilterEl.querySelectorAll('.mseg');
+      for (var s = 0; s < segs.length; s++) {
+        var onSeg = segs[s].getAttribute('data-mode') === modeFilter;
+        segs[s].classList.toggle('is-active', onSeg);
+        segs[s].setAttribute('aria-pressed', onSeg ? 'true' : 'false');
+      }
+    }
+  }
+
+  function setMode(mode) {
+    if (mode !== 'all' && mode !== 'online' && mode !== 'offline') mode = 'all';
+    if (mode === modeFilter) return;
+    modeFilter = mode;
+    paint();
+    renderPanel(true);
+    if (hoverEl) hoverEl.textContent = current === 'all' ? '지역을 눌러 보세요' : REGION_BY_ID[current].full;
   }
 
   function buildChips() {
@@ -209,16 +266,45 @@
   }
 
   /* ---------------- profile card ---------------- */
+  function recruitBadge(p) {
+    if (!p.recruit || !RECRUIT[p.recruit]) return '';
+    var cls = p.recruit === 'open' ? ' pbadge--open' : (p.recruit === 'wait' ? ' pbadge--wait' : '');
+    return '<span class="pbadge' + cls + '">' + esc(RECRUIT[p.recruit]) + '</span>';
+  }
+
   function profileCard(p) {
     var html = ['<article class="profile">'];
     html.push('<div class="profile-head"><div class="avatar" aria-hidden="true">' +
-      esc(p.name.charAt(0)) + '</div><div>');
-    html.push('<div class="profile-name"><b>' + esc(p.name) + '</b></div>');
-    var where = [p.where, p.role].filter(function (t) { return t; }).join(' · ');
+      esc(p.name.charAt(0)) + '</div><div class="profile-id">');
+    html.push('<div class="profile-name"><b>' + esc(p.name) + '</b>' + recruitBadge(p) + '</div>');
+    var where = p.structured ? p.where : [p.where, p.role].filter(function (t) { return t; }).join(' · ');
     if (where) html.push('<div class="profile-where">' + esc(where) + '</div>');
     html.push('</div></div>');
-    if (p.programs.length) {
-      html.push('<div class="profile-tags">' + p.programs.map(function (t) {
+
+    if (p.structured) {
+      var badges = p.roles.map(function (r) { return ROLES[r] || r; });
+      if (p.cohort) badges.push('리딩존 ' + p.cohort + '기 수료');
+      if (badges.length) {
+        html.push('<div class="profile-badges">' + badges.map(function (t) {
+          return '<span class="pbadge">' + esc(t) + '</span>';
+        }).join('') + '</div>');
+      }
+      if (p.levels.length || p.modes.length) {
+        html.push('<dl class="profile-facts">');
+        if (p.levels.length) {
+          html.push('<div class="profile-fact"><dt>수업 대상</dt><dd>' + p.levels.map(function (l) {
+            return '<span class="pchip">' + esc(LEVELS[l] || l) + '</span>';
+          }).join('') + '</dd></div>');
+        }
+        if (p.modes.length) {
+          html.push('<div class="profile-fact"><dt>수업 방식</dt><dd>' + p.modes.map(function (m) {
+            return '<span class="pchip">' + esc(MODES[m] || m) + '</span>';
+          }).join('') + '</dd></div>');
+        }
+        html.push('</dl>');
+      }
+    } else if (p.legacy.length) {
+      html.push('<div class="profile-tags">' + p.legacy.map(function (t) {
         return '<span>' + esc(t) + '</span>';
       }).join('') + '</div>');
     }
@@ -228,6 +314,8 @@
         return '<a href="' + escA(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>';
       }).join('') + '</div>');
     }
+    html.push('<div class="profile-foot"><button type="button" class="btn btn--amber btn--sm profile-ask" data-act="inquiry" data-member="' +
+      escA(p.id) + '">수업 문의 남기기</button></div>');
     html.push('</article>');
     return html.join('');
   }
@@ -245,16 +333,49 @@
       '<button class="btn btn--line btn--sm" data-act="reload">다시 불러오기</button></div>';
   }
 
+  function regionGridHtml() {
+    var html = ['<div class="all-regions">'];
+    REGIONS.forEach(function (r) {
+      var c = countOf(r.id);
+      html.push('<button class="all-region" data-region="' + r.id + '"><b>' + esc(r.name) + '</b>' +
+        '<span class="n' + (c ? '' : ' is-none') + '">' + (c ? c + '명' : '아직 없음') + '</span></button>');
+    });
+    html.push('</div>');
+    return html.join('');
+  }
+
+  function joinBlock() {
+    return '<div class="panel-join"><b>정회원으로 함께하기</b>' +
+      '<p>인문고전독서지도사 자격증을 보유한 선생님이 가입 신청을 하고 관리자의 승인을 받으면, 이 지도에 프로필이 표시됩니다.</p>' +
+      '<button class="panel-join-btn" data-act="signup">정회원 가입 신청 →</button></div>';
+  }
+
+  function filterEmptyBlock() {
+    return '<div class="panel-empty"><span class="panel-empty__ico" aria-hidden="true">🔎</span>' +
+      '<b>‘' + esc(filterLabel()) + '’으로 등록한 선생님이 아직 없습니다.</b>' +
+      '<p>선생님이 프로필에 수업 방식을 등록하면, 그 선생님만 모아 이곳에 보여 드립니다.</p>' +
+      '<button class="btn btn--line btn--sm" data-mode-reset>전체 선생님 보기</button></div>';
+  }
+
   function renderAll() {
-    var n = members.length;
+    var list = visibleMembers();
+    var n = list.length;
+    var label = filterLabel();
+    var countText = label ? label + ' ' + n + '명' : '정회원 ' + n + '명';
     var html = ['<p class="panel-kicker">전국 정회원</p>',
       '<div class="panel-head"><h3 class="panel-title">선생님을 찾아보세요</h3>' +
-      '<span class="panel-count">정회원 ' + n + '명</span></div>',
-      '<p class="panel-sub">권역별로 정회원 선생님이 활동하고 있습니다.</p>',
+      '<span class="panel-count">' + countText + '</span></div>',
+      '<p class="panel-sub">' + (label ? '‘' + esc(label) + '’으로 등록한 정회원 선생님만 모아 보여 드립니다.' : '권역별로 정회원 선생님이 활동하고 있습니다.') + '</p>',
       '<div class="panel-rule"></div>',
       '<div class="panel-body">'];
 
-    if (n > 0) {
+    if (label) {
+      if (n) {
+        list.forEach(function (p) { html.push(profileCard(p)); });
+      } else {
+        html.push(filterEmptyBlock());
+      }
+    } else if (n > 0) {
       html.push('<div class="recent">');
       html.push('<p class="recent-head">지금 등록된 선생님</p>');
       html.push('<ul class="recent-list">');
@@ -269,42 +390,39 @@
       html.push('</ul></div>');
     }
 
-    html.push('<div class="all-regions">');
-    REGIONS.forEach(function (r) {
-      var c = countOf(r.id);
-      html.push('<button class="all-region" data-region="' + r.id + '"><b>' + esc(r.name) + '</b>' +
-        '<span class="n' + (c ? '' : ' is-none') + '">' + (c ? c + '명' : '아직 없음') + '</span></button>');
-    });
-    html.push('</div>');
+    html.push(regionGridHtml());
     html.push('<p class="panel-hint">지도에서 지역을 누르거나 위 목록에서 권역을 고르면, 그 지역 선생님의 프로필이 여기에 표시됩니다.</p>');
     html.push('</div>');
-    html.push('<div class="panel-join"><b>정회원으로 함께하기</b>' +
-      '<p>인문고전독서지도사 자격증을 보유한 선생님이 가입 신청을 하고 관리자의 승인을 받으면, 이 지도에 프로필이 표시됩니다.</p>' +
-      '<button class="panel-join-btn" data-act="signup">정회원 가입 신청 →</button></div>');
+    html.push(joinBlock());
     return html.join('');
   }
 
   function renderRegion(id) {
     var r = REGION_BY_ID[id];
     var list = profilesOf(id);
+    var label = filterLabel();
     var html = ['<p class="panel-kicker">Region</p>',
       '<div class="panel-head"><h3 class="panel-title">' + esc(r.name) + '</h3>' +
-      '<span class="panel-count">정회원 ' + list.length + '명</span></div>',
-      '<p class="panel-sub">' + esc(r.full) + '</p>',
+      '<span class="panel-count">' + (label ? esc(label) + ' ' : '정회원 ') + list.length + '명</span></div>',
+      '<p class="panel-sub">' + esc(r.full) + (label ? ' · ‘' + esc(label) + '’ 선생님만' : '') + '</p>',
       '<div class="panel-rule"></div>',
-      '<div class="panel-body' + (list.length > 1 ? ' is-pair' : '') + '">'];
+      '<div class="panel-body">'];
 
     if (!list.length) {
-      html.push('<div class="panel-empty"><span class="panel-empty__ico" aria-hidden="true">🌱</span>' +
-        '<b>아직 등록된 정회원 선생님이 없습니다.</b>' +
-        '<p>첫 번째 선생님으로 합류해 보세요!</p>' +
-        '<button class="btn btn--amber btn--sm" data-act="signup">정회원 가입 신청</button></div>');
+      if (label) {
+        html.push(filterEmptyBlock());
+      } else {
+        html.push('<div class="panel-empty"><span class="panel-empty__ico" aria-hidden="true">🌱</span>' +
+          '<b>아직 등록된 정회원 선생님이 없습니다.</b>' +
+          '<p>첫 번째 선생님으로 합류해 보세요!</p>' +
+          '<button class="btn btn--amber btn--sm" data-act="signup">정회원 가입 신청</button></div>');
+      }
       html.push('</div>');
     } else {
       list.forEach(function (p) { html.push(profileCard(p)); });
       html.push('</div>');
       html.push('<div class="panel-join"><b>' + esc(r.name) + '에서 활동하시나요?</b>' +
-        '<p>정회원으로 승인되면 이름 · 지역 · 활동 분야 · 소개 · 링크가 이곳에 게시됩니다.</p>' +
+        '<p>정회원으로 승인되면 이름 · 지역 · 수업 대상 · 수업 방식 · 역할/자격 · 모집 상태 · 한 줄 소개 · 링크가 이곳에 게시됩니다.</p>' +
         '<button class="panel-join-btn" data-act="signup">정회원 가입 신청 →</button></div>');
     }
     return html.join('');
@@ -394,6 +512,7 @@
       if (res && res.ok) {
         applySession({ token: saved.token, member: res.member });
         if (res.member.is_admin) loadPendingCount();
+        loadInquiries();
       } else {
         applySession(null);
       }
@@ -412,6 +531,21 @@
     }).catch(function () { /* 조용히 지나감 */ });
   }
 
+  function loadInquiries() {
+    if (!state.session || !state.session.token) {
+      state.inquiries = []; state.inqNew = 0; return Promise.resolve(null);
+    }
+    return rpc('assoc_inquiries_mine', { p_token: state.session.token }).then(function (res) {
+      if (res && res.ok) {
+        state.inquiries = res.inquiries || [];
+        state.inqNew = state.inquiries.filter(function (i) { return i.status === 'new'; }).length;
+        renderBar();
+        return res;
+      }
+      return null;
+    }).catch(function () { return null; });
+  }
+
   /* ---------------- member bar ---------------- */
   function renderBar() {
     var who = document.getElementById('memberWho');
@@ -425,6 +559,8 @@
         : (m.status === 'rejected' ? '<span class="bar-note">가입이 반려된 상태입니다.</span>' : '');
       who.innerHTML = '<b>' + esc(m.name) + '</b> 선생님으로 로그인했습니다. ' + note;
       var html = '<button class="btn btn--amber btn--sm" data-act="profile">내 프로필 수정</button>';
+      html += '<button class="btn btn--line btn--sm" data-act="inquiries">받은 수업 문의' +
+        (state.inqNew ? '<span class="btn-badge">' + state.inqNew + '</span>' : '') + '</button>';
       if (m.is_admin) {
         html += '<button class="btn btn--line btn--sm" data-act="admin">가입 승인 관리' +
           (state.pending ? '<span class="btn-badge">' + state.pending + '</span>' : '') + '</button>';
@@ -484,7 +620,19 @@
     no_session: '로그인이 풀렸습니다. 다시 로그인해 주세요.',
     not_admin: '관리자만 볼 수 있습니다.',
     bad_status: '알 수 없는 상태입니다.',
-    self: '본인 계정은 반려할 수 없습니다.'
+    self: '본인 계정은 반려할 수 없습니다.',
+    intro_long: '한 줄 소개는 60자 이내로 적어 주세요.',
+    bad_levels: '수업 대상은 초등 · 중등 · 고등 중에서 골라 주세요.',
+    bad_modes: '수업 방식은 온라인 · 오프라인 중에서 골라 주세요.',
+    bad_roles: '역할 · 자격 값이 올바르지 않습니다. 다시 골라 주세요.',
+    bad_cohort: '리딩존 수료 기수는 1~99 사이 숫자로 적어 주세요.',
+    bad_recruit: '모집 상태 값이 올바르지 않습니다. 다시 골라 주세요.',
+    not_member: '지금은 문의를 받을 수 없는 선생님입니다.',
+    parent_name: '학부모 성함을 두 글자 이상 적어 주세요.',
+    contact: '회신받을 연락처(전화번호 또는 이메일)를 정확히 적어 주세요.',
+    level: '아이 학년을 다시 골라 주세요.',
+    mode: '희망 방식을 다시 골라 주세요.',
+    body: '문의 내용을 5자 이상 500자 이내로 적어 주세요.'
   };
   function errorText(res) {
     return ERRORS[res && res.error] || '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
@@ -521,6 +669,44 @@
     if (el) el.focus({ preventScroll: true });
   }
 
+  function pickChecks(name, opts, selected) {
+    return opts.map(function (o) {
+      var on = selected.indexOf(o.id) >= 0;
+      return '<label class="pick"><input type="checkbox" name="' + name + '" value="' + o.id + '"' + (on ? ' checked' : '') +
+        '><span>' + esc(o.label) + '</span></label>';
+    }).join('');
+  }
+
+  function pickRadios(name, opts, selected) {
+    return opts.map(function (o) {
+      var on = (selected || '') === o.id;
+      return '<label class="pick"><input type="radio" name="' + name + '" value="' + o.id + '"' + (on ? ' checked' : '') +
+        '><span>' + esc(o.label) + '</span></label>';
+    }).join('');
+  }
+
+  function extraFields(pre) {
+    return '<fieldset class="picks-set"><legend>수업 대상 <i>복수 선택</i></legend><div class="picks">' +
+      pickChecks('levels', LEVEL_OPTS, pre.levels) + '</div></fieldset>' +
+      '<fieldset class="picks-set"><legend>수업 방식 <i>복수 선택</i></legend><div class="picks">' +
+      pickChecks('modes', MODE_OPTS, pre.modes) + '</div></fieldset>' +
+      '<fieldset class="picks-set"><legend>역할 · 자격 <i>선택</i></legend><div class="picks">' +
+      pickChecks('roles', ROLE_OPTS, pre.roles) + '</div>' +
+      '<div class="cohort-row"><label for="fCohort">리딩존 수료 기수</label><span class="cohort-input">' +
+      '<input id="fCohort" type="number" name="cohort" min="1" max="99" inputmode="numeric" placeholder="예: 12" value="' +
+      (pre.cohort ? String(pre.cohort) : '') + '"><em>기</em></span></div></fieldset>' +
+      '<fieldset class="picks-set"><legend>모집 상태 <i>하나 선택</i></legend><div class="picks">' +
+      pickRadios('recruit', RECRUIT_OPTS, pre.recruit) + '</div></fieldset>';
+  }
+
+  function introField(v) {
+    var val = v || '';
+    return '<label class="field"><span>한 줄 소개 <i>선택 · 60자 이내</i>' +
+      '<em class="char-count' + (val.length > INTRO_MAX ? ' is-over' : '') + '" data-count>0 / ' + INTRO_MAX + '</em></span>' +
+      '<textarea name="intro" rows="2" maxlength="' + INTRO_MAX + '" data-max="' + INTRO_MAX + '" ' +
+      'placeholder="예: 초등 아이들과 질문하며 고전을 읽습니다.">' + esc(val) + '</textarea></label>';
+  }
+
   function viewSignup() {
     openModal(
       '<p class="modal-kicker">Join us</p>' +
@@ -535,11 +721,8 @@
       regionOptions('') + '</select></label>' +
       '</div>' +
       '<label class="field"><span>세부 지역</span><input type="text" name="city" placeholder="예: 광주 북구"></label>' +
-      '<label class="field"><span>소개 제목</span><input type="text" name="role_title" placeholder="예: 정회원 · 테이블리더"></label>' +
-      '<label class="field"><span>한 줄 소개</span><textarea name="intro" rows="3" maxlength="300" ' +
-      'placeholder="아이들과 어떤 책을 어떻게 읽는지 짧게 적어 주세요."></textarea></label>' +
-      '<label class="field"><span>활동 분야</span><input type="text" name="programs" ' +
-      'placeholder="쉼표로 구분 · 예: 새싹, 나무, 우리고전"></label>' +
+      extraFields({ levels: [], modes: [], roles: [], cohort: 0, recruit: '' }) +
+      introField('') +
       '<label class="field"><span>링크</span><input type="text" name="link_url" ' +
       'placeholder="인스타그램 · 블로그 · 모임 주소 (여러 개는 줄바꿈)"></label>' +
       '<div class="field-row">' +
@@ -553,6 +736,7 @@
       '</form>'
     );
     focusName();
+    refreshCounts();
   }
 
   function viewProfile() {
@@ -571,21 +755,25 @@
       ? '<div class="banner banner--admin"><b>가입 신청 ' + state.pending + '건이 대기 중입니다.</b>' +
         ' <button class="link-inline" type="button" data-act="admin">가입 승인 관리</button></div>'
       : '';
+    var inqLink = '<p class="modal-foot"><button class="link-inline" type="button" data-act="inquiries">받은 수업 문의 보기 · 미확인 ' +
+      state.inqNew + '건 →</button></p>';
 
     openModal(
       '<p class="modal-kicker">My profile</p>' +
       '<h3 class="modal-title">내 프로필 수정</h3>' +
       '<p class="modal-lead">' + esc(m.name) + ' 선생님의 프로필입니다. 저장하면 지도에 바로 반영됩니다.</p>' +
-      banner + adminBanner +
+      inqLink + banner + adminBanner +
       '<form id="f-profile" class="mform" novalidate>' +
       '<div class="field-row">' +
       '<label class="field"><span>이름 <i>필수</i></span><input type="text" name="name" value="' + escA(m.name) + '"></label>' +
       '<label class="field"><span>권역 <i>필수</i></span><select name="region">' + regionOptions(m.region_code) + '</select></label>' +
       '</div>' +
       '<label class="field"><span>세부 지역</span><input type="text" name="city" value="' + escA(m.city || '') + '" placeholder="예: 전남 나주시"></label>' +
-      '<label class="field"><span>소개 제목</span><input type="text" name="role_title" value="' + escA(m.role_title || '') + '" placeholder="예: 정회원 · 테이블리더"></label>' +
-      '<label class="field"><span>한 줄 소개</span><textarea name="intro" rows="3" maxlength="300">' + esc(m.intro || '') + '</textarea></label>' +
-      '<label class="field"><span>활동 분야</span><input type="text" name="programs" value="' + escA(m.programs || '') + '" placeholder="쉼표로 구분"></label>' +
+      extraFields({
+        levels: toArr(m.levels), modes: toArr(m.modes), roles: toArr(m.roles),
+        cohort: m.cohort || 0, recruit: RECRUIT[m.recruit] ? m.recruit : ''
+      }) +
+      introField(m.intro || '') +
       '<label class="field"><span>링크</span><textarea name="link_url" rows="2" placeholder="인스타그램 · 블로그 · 모임 주소 (여러 개는 줄바꿈)">' + esc(m.link_url || '') + '</textarea></label>' +
       '<label class="field"><span>접속 코드 변경</span><input type="password" name="pin" inputmode="numeric" placeholder="바꿀 때만 적어 주세요 (네 자리 이상)"></label>' +
       '<p class="form-error" data-err role="alert"></p>' +
@@ -593,11 +781,40 @@
       '<button class="btn btn--line" type="button" data-act="close">닫기</button></div>' +
       '</form>'
     );
+    refreshCounts();
+  }
+
+  /* 글자 수 표시 갱신 (한 줄 소개 60자 · 문의 내용 500자) */
+  function updateCount(el) {
+    var max = parseInt(el.getAttribute('data-max'), 10);
+    if (!max) return;
+    var field = el.closest('.field');
+    var out = field ? field.querySelector('[data-count]') : null;
+    if (!out) return;
+    var len = el.value.length;
+    out.textContent = len + ' / ' + max;
+    out.classList.toggle('is-over', len > max);
+  }
+  function refreshCounts() {
+    var els = modalBody.querySelectorAll('[data-max]');
+    for (var i = 0; i < els.length; i++) updateCount(els[i]);
   }
 
   function statusChip(status) {
     var label = status === 'approved' ? '승인됨' : (status === 'rejected' ? '반려' : '대기');
     return '<span class="st st--' + status + '">' + label + '</span>';
+  }
+
+  function metaSummary(m) {
+    var parts = [];
+    var levels = toArr(m.levels), modes = toArr(m.modes), roles = toArr(m.roles);
+    if (levels.length) parts.push('대상 ' + levels.map(function (l) { return LEVELS[l] || l; }).join('·'));
+    if (modes.length) parts.push('방식 ' + modes.map(function (x) { return MODES[x] || x; }).join('·'));
+    var r = roles.map(function (x) { return ROLES[x] || x; });
+    if (m.cohort) r.push('리딩존 ' + m.cohort + '기 수료');
+    if (r.length) parts.push('자격 ' + r.join('·'));
+    if (RECRUIT[m.recruit]) parts.push(RECRUIT[m.recruit]);
+    return parts.join(' · ');
   }
 
   function adminRow(m) {
@@ -606,12 +823,14 @@
     var links = parseLinks(m.link_url).map(function (l) {
       return '<a href="' + escA(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>';
     }).join('<span class="dot">·</span>');
+    var summary = metaSummary(m);
     var html = '<li class="adm-row">';
     html += '<div class="adm-top"><b>' + esc(m.name) + '</b>' + statusChip(m.status) +
       '<span class="adm-date">' + esc(fmtDate(m.created_at)) + ' 신청</span></div>';
     html += '<p class="adm-meta">' + esc(meta) + '</p>';
     if (m.intro) html += '<p class="adm-intro">' + esc(m.intro) + '</p>';
-    if (m.programs) html += '<p class="adm-sub">활동 · ' + esc(m.programs) + '</p>';
+    if (summary) html += '<p class="adm-sub">' + esc(summary) + '</p>';
+    else if (m.programs) html += '<p class="adm-sub">활동 · ' + esc(m.programs) + '</p>';
     if (links) html += '<p class="adm-links">' + links + '</p>';
     html += '<div class="adm-btns">';
     if (m.status !== 'approved') {
@@ -690,13 +909,48 @@
       applySession({ token: res.token, member: res.member });
       toast(res.member.name + ' 선생님, 반갑습니다.');
       loadMembers().catch(function () {});
-      (res.member.is_admin ? loadPendingCount() : Promise.resolve()).then(function () {
+      Promise.all([
+        loadInquiries(),
+        res.member.is_admin ? loadPendingCount() : Promise.resolve()
+      ]).then(function () {
         viewProfile();
       });
     }).catch(function () {
       btn.disabled = false;
       errEl.textContent = '서버에 닿지 못했습니다. 잠시 후 다시 시도해 주세요.';
     });
+  }
+
+  function formPicks(form, name) {
+    return Array.prototype.slice.call(form.querySelectorAll('input[name="' + name + '"]:checked'))
+      .map(function (x) { return x.value; })
+      .filter(function (v) { return v; });
+  }
+  function formRadio(form, name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+
+  /* 한 줄 소개·수업 대상·수업 방식·역할/자격·수료 기수·모집 상태 읽기 + 검증 */
+  function readExtras(form, errEl) {
+    var intro = form.intro.value.trim();
+    if (intro.length > INTRO_MAX) { errEl.textContent = ERRORS.intro_long; return null; }
+    var rawCohort = form.cohort.value.trim();
+    var cohort = null;
+    if (rawCohort) {
+      if (!/^\d+$/.test(rawCohort) || +rawCohort < 1 || +rawCohort > 99) {
+        errEl.textContent = ERRORS.bad_cohort; return null;
+      }
+      cohort = parseInt(rawCohort, 10);
+    }
+    return {
+      intro: intro,
+      levels: formPicks(form, 'levels'),
+      modes: formPicks(form, 'modes'),
+      roles: formPicks(form, 'roles'),
+      cohort: cohort,
+      recruit: formRadio(form, 'recruit')
+    };
   }
 
   function doSignup(form) {
@@ -708,17 +962,22 @@
     if (!form.region.value) { errEl.textContent = '권역을 골라 주세요.'; return; }
     if (pin.length < 4) { errEl.textContent = '접속 코드는 네 자리 이상으로 정해 주세요.'; return; }
     if (pin !== pin2) { errEl.textContent = '접속 코드 두 칸이 서로 다릅니다.'; return; }
+    errEl.textContent = '';
+    var ex = readExtras(form, errEl);
+    if (!ex) return;
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
-    errEl.textContent = '';
     rpc('assoc_signup', {
       p_name: name,
       p_region_code: form.region.value,
       p_city: form.city.value.trim(),
-      p_role_title: form.role_title.value.trim(),
-      p_intro: form.intro.value.trim(),
-      p_programs: form.programs.value.trim(),
+      p_intro: ex.intro,
       p_link_url: form.link_url.value.trim(),
+      p_levels: ex.levels,
+      p_modes: ex.modes,
+      p_roles: ex.roles,
+      p_cohort: ex.cohort,
+      p_recruit: ex.recruit,
       p_pin: pin
     }).then(function (res) {
       btn.disabled = false;
@@ -745,18 +1004,23 @@
     var pin = form.pin.value;
     if (name.length < 2) { errEl.textContent = '이름을 두 글자 이상 적어 주세요.'; return; }
     if (pin && pin.length < 4) { errEl.textContent = '새 접속 코드는 네 자리 이상으로 정해 주세요.'; return; }
+    errEl.textContent = '';
+    var ex = readExtras(form, errEl);
+    if (!ex) return;
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
-    errEl.textContent = '';
     rpc('assoc_update_profile', {
       p_token: s.token,
       p_name: name,
       p_region_code: form.region.value,
       p_city: form.city.value.trim(),
-      p_role_title: form.role_title.value.trim(),
-      p_intro: form.intro.value.trim(),
-      p_programs: form.programs.value.trim(),
+      p_intro: ex.intro,
       p_link_url: form.link_url.value.trim(),
+      p_levels: ex.levels,
+      p_modes: ex.modes,
+      p_roles: ex.roles,
+      p_cohort: ex.cohort,
+      p_recruit: ex.recruit,
       p_pin: pin || null
     }).then(function (res) {
       btn.disabled = false;
@@ -775,9 +1039,185 @@
         if (res.member.status === 'approved' && target && current !== target) select(target, false);
       }).catch(function () {});
       loadPendingCount();
+      loadInquiries();
     }).catch(function () {
       btn.disabled = false;
       errEl.textContent = '서버에 닿지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    });
+  }
+
+  /* ---------------- 수업 문의 (학부모 → 선생님) ---------------- */
+  function validContact(v) {
+    if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v)) return true;
+    if (!/^[0-9()+\-. ]+$/.test(v)) return false;
+    var digits = v.replace(/[^0-9]/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+  }
+
+  function contactLink(c) {
+    var s = String(c || '');
+    if (/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(s)) return '<a href="mailto:' + escA(s) + '">' + esc(s) + '</a>';
+    return '<a href="tel:' + escA(s.replace(/[^0-9+]/g, '')) + '">' + esc(s) + '</a>';
+  }
+
+  function viewInquiry(memberId) {
+    var p = members.filter(function (x) { return x.id === memberId; })[0];
+    if (!p) { toast('선생님 정보를 찾을 수 없습니다. 잠시 후 다시 시도해 주세요.'); return; }
+    openModal(
+      '<p class="modal-kicker">Class inquiry</p>' +
+      '<h3 class="modal-title">수업 문의 남기기</h3>' +
+      '<p class="modal-lead"><b>' + esc(p.name) + '</b> 선생님께 수업 문의를 남깁니다. 로그인 없이 보낼 수 있습니다.</p>' +
+      '<form id="f-inquiry" class="mform" novalidate data-member="' + escA(p.id) + '">' +
+      '<label class="field"><span>대상 선생님</span><input type="text" name="teacher" value="' + escA(p.name) + '" readonly></label>' +
+      '<div class="field-row">' +
+      '<label class="field"><span>학부모 성함 <i>필수</i></span><input type="text" name="parent_name" autocomplete="name" placeholder="예: 김민지"></label>' +
+      '<label class="field"><span>회신받을 연락처 <i>필수</i></span><input type="text" name="contact" placeholder="전화번호 또는 이메일"></label>' +
+      '</div>' +
+      '<div class="field-row">' +
+      '<fieldset class="picks-set"><legend>아이 학년 <i>선택</i></legend><div class="picks">' +
+      pickRadios('inq_level', [{ id: '', label: '선택 안 함' }].concat(LEVEL_OPTS), '') + '</div></fieldset>' +
+      '<fieldset class="picks-set"><legend>희망 방식 <i>선택</i></legend><div class="picks">' +
+      pickRadios('inq_mode', [{ id: '', label: '선택 안 함' }].concat(MODE_OPTS), '') + '</div></fieldset>' +
+      '</div>' +
+      '<label class="field"><span>문의 내용 <i>필수</i><em class="char-count" data-count>0 / ' + INQUIRY_MAX + '</em></span>' +
+      '<textarea name="body" rows="5" maxlength="' + INQUIRY_MAX + '" data-max="' + INQUIRY_MAX + '" ' +
+      'placeholder="아이 학년, 읽고 있는 책, 원하는 수업 시간 등을 적어 주세요."></textarea></label>' +
+      '<p class="field-hint">남기신 연락처는 해당 선생님과 협회 관리자만 확인합니다.</p>' +
+      '<p class="form-error" data-err role="alert"></p>' +
+      '<div class="form-actions"><button class="btn btn--amber" type="submit">문의 보내기</button>' +
+      '<button class="btn btn--line" type="button" data-act="close">닫기</button></div>' +
+      '</form>'
+    );
+    refreshCounts();
+    var el = modalBody.querySelector('input[name="parent_name"]');
+    if (el) el.focus({ preventScroll: true });
+  }
+
+  function doInquiry(form) {
+    var errEl = form.querySelector('[data-err]');
+    var teacherId = form.getAttribute('data-member');
+    var parentName = form.parent_name.value.trim();
+    var contact = form.contact.value.trim();
+    var body = form.body.value.trim();
+    if (parentName.length < 2) { errEl.textContent = ERRORS.parent_name; return; }
+    if (!validContact(contact)) { errEl.textContent = ERRORS.contact; return; }
+    if (body.length < 5 || body.length > INQUIRY_MAX) { errEl.textContent = ERRORS.body; return; }
+    var btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    errEl.textContent = '';
+    rpc('assoc_inquiry_submit', {
+      p_member_id: teacherId,
+      p_parent_name: parentName,
+      p_contact: contact,
+      p_level: formRadio(form, 'inq_level'),
+      p_mode: formRadio(form, 'inq_mode'),
+      p_body: body
+    }).then(function (res) {
+      btn.disabled = false;
+      if (!res || !res.ok) { errEl.textContent = errorText(res); return; }
+      var sel = members.filter(function (x) { return x.id === teacherId; })[0];
+      var tName = sel ? sel.name : '';
+      openModal('<p class="modal-kicker">Inquiry sent</p>' +
+        '<h3 class="modal-title">문의를 보냈습니다</h3>' +
+        '<div class="done-box"><span class="done-ico" aria-hidden="true">✉️</span>' +
+        '<p><b>' + esc(tName) + '</b> 선생님께 문의가 전달되었습니다.</p>' +
+        '<p>선생님이 확인한 뒤 남겨 주신 연락처로 회신드립니다.</p></div>' +
+        '<div class="form-actions form-actions--end"><button class="btn btn--amber" type="button" data-act="close">확인</button></div>');
+    }).catch(function () {
+      btn.disabled = false;
+      errEl.textContent = '서버에 닿지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    });
+  }
+
+  function inquiryCard(q) {
+    var meta = ['회신 연락처 ' + contactLink(q.contact)];
+    if (LEVELS[q.level]) meta.push('아이 학년 ' + esc(LEVELS[q.level]));
+    if (MODES[q.mode]) meta.push('희망 방식 ' + esc(MODES[q.mode]));
+    if (q.member_name && state.session && state.session.member && state.session.member.is_admin) {
+      meta.push('대상 선생님 ' + esc(q.member_name));
+    }
+    var isNew = q.status === 'new';
+    var html = '<article class="inq' + (isNew ? ' is-new' : '') + '">';
+    html += '<div class="inq-head"><b>' + esc(q.parent_name) + '</b>' +
+      '<span class="inq-st">' + (isNew ? '새 문의' : '답변 완료') + '</span>' +
+      '<span class="inq-date">' + esc(fmtDate(q.created_at)) + '</span></div>';
+    html += '<p class="inq-meta">' + meta.join(' · ') + '</p>';
+    html += '<p class="inq-body">' + esc(q.body) + '</p>';
+    html += '<div class="inq-btns">' +
+      (isNew
+        ? '<button class="btn btn--amber btn--sm" type="button" data-inq-mark="' + escA(q.id) + '" data-status="done">답변 완료로 표시</button>'
+        : '<button class="btn btn--line btn--sm" type="button" data-inq-mark="' + escA(q.id) + '" data-status="new">새 문의로 되돌리기</button>') +
+      '</div></article>';
+    return html;
+  }
+
+  function renderInquiries(list, isAdmin) {
+    var n = list.filter(function (q) { return q.status === 'new'; }).length;
+    var html = '<p class="modal-kicker">Inquiries</p>' +
+      '<h3 class="modal-title">받은 수업 문의 <span class="inq-count">미확인 ' + n + '건</span></h3>' +
+      '<p class="modal-lead">학부모님이 남긴 수업 문의입니다. 답변을 마치면 <b>답변 완료</b>로 표시해 두세요.' +
+      (isAdmin ? ' 관리자에게는 전체 회원의 문의가 보입니다.' : '') + '</p>';
+    if (!list.length) {
+      html += '<div class="inq-empty">아직 받은 수업 문의가 없습니다.<br>선생님 프로필의 <b>수업 문의 남기기</b> 버튼으로 학부모님이 문의를 남길 수 있습니다.</div>';
+    } else {
+      html += '<div class="inq-list">' + list.map(inquiryCard).join('') + '</div>';
+    }
+    html += '<p class="inq-note">※ 연락처는 해당 선생님과 협회 관리자만 확인합니다.</p>' +
+      '<div class="form-actions form-actions--end">' +
+      '<button class="btn btn--line" type="button" data-act="profile">내 프로필</button>' +
+      '<button class="btn btn--line" type="button" data-act="close">닫기</button></div>';
+    return html;
+  }
+
+  function viewInquiries() {
+    var s = state.session;
+    if (!s || !s.member) { viewLogin(); return; }
+    openModal('<div class="panel-loading"><span class="spin" aria-hidden="true"></span>' +
+      '<p>받은 수업 문의를 불러오는 중입니다…</p></div>');
+    rpc('assoc_inquiries_mine', { p_token: s.token }).then(function (res) {
+      if (!res || !res.ok) {
+        modalBody.innerHTML = '<p class="modal-kicker">Inquiries</p><h3 class="modal-title">받은 수업 문의</h3>' +
+          '<div class="banner banner--wait"><b>문의를 불러오지 못했습니다.</b> ' + esc(errorText(res)) + '</div>' +
+          '<div class="form-actions form-actions--end"><button class="btn btn--line" type="button" data-act="inquiries">다시 시도</button>' +
+          '<button class="btn btn--line" type="button" data-act="close">닫기</button></div>';
+        return;
+      }
+      state.inquiries = res.inquiries || [];
+      state.inqNew = state.inquiries.filter(function (i) { return i.status === 'new'; }).length;
+      renderBar();
+      modalBody.innerHTML = renderInquiries(state.inquiries, !!res.is_admin);
+    }).catch(function () {
+      modalBody.innerHTML = '<p class="modal-kicker">Inquiries</p><h3 class="modal-title">받은 수업 문의</h3>' +
+        '<div class="banner banner--wait"><b>서버에 닿지 못했습니다.</b> 잠시 후 다시 시도해 주세요.</div>' +
+        '<div class="form-actions form-actions--end"><button class="btn btn--line" type="button" data-act="inquiries">다시 시도</button>' +
+        '<button class="btn btn--line" type="button" data-act="close">닫기</button></div>';
+    });
+  }
+
+  function doInquiryMark(btn) {
+    var s = state.session;
+    if (!s) { viewLogin(); return; }
+    var id = btn.getAttribute('data-inq-mark');
+    var status = btn.getAttribute('data-status');
+    var row = btn.closest('.inq');
+    var btns = row ? row.querySelectorAll('button') : [btn];
+    Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+    rpc('assoc_inquiry_mark', { p_token: s.token, p_id: id, p_status: status }).then(function (res) {
+      if (!res || !res.ok) {
+        Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+        toast(errorText(res));
+        return;
+      }
+      toast(status === 'done' ? '답변 완료로 표시했습니다.' : '새 문의로 되돌렸습니다.');
+      state.inquiries = (state.inquiries || []).map(function (q) {
+        return q.id === res.inquiry.id ? res.inquiry : q;
+      });
+      state.inqNew = state.inquiries.filter(function (i) { return i.status === 'new'; }).length;
+      renderBar();
+      modalBody.innerHTML = renderInquiries(state.inquiries, !!(s.member && s.member.is_admin));
+    }).catch(function () {
+      Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+      toast('서버에 닿지 못했습니다. 잠시 후 다시 시도해 주세요.');
     });
   }
 
@@ -808,6 +1248,8 @@
   function doLogout() {
     applySession(null);
     state.pending = 0;
+    state.inquiries = [];
+    state.inqNew = 0;
     renderBar();
     toast('로그아웃했습니다.');
   }
@@ -816,6 +1258,8 @@
     if (act === 'login') { viewLogin(el && el.getAttribute('data-name')); return; }
     if (act === 'signup') { viewSignup(); return; }
     if (act === 'profile') { viewProfile(); return; }
+    if (act === 'inquiry') { viewInquiry(el && el.getAttribute('data-member')); return; }
+    if (act === 'inquiries') { viewInquiries(); return; }
     if (act === 'admin') { viewAdmin(); return; }
     if (act === 'close') { closeModal(); return; }
     if (act === 'logout') { doLogout(); return; }
@@ -833,12 +1277,20 @@
     panel = document.getElementById('panel');
     hoverEl = document.getElementById('mapHover');
     chipsEl = document.getElementById('mapChips');
+    modeFilterEl = document.getElementById('modeFilter');
     modal = document.getElementById('assocModal');
     modalBody = document.getElementById('modalBody');
     if (!mapWrap || !panel) return;
 
     buildMap();
     buildChips();
+    if (modeFilterEl) {
+      modeFilterEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('.mseg');
+        if (!btn) return;
+        setMode(btn.getAttribute('data-mode'));
+      });
+    }
     chipsEl.addEventListener('click', function (e) {
       var btn = e.target.closest('.chip');
       if (!btn) return;
@@ -879,8 +1331,10 @@
     renderPanel(false);
     renderBar();
 
-    /* 패널 안의 버튼 (지역 목록 · 빈 권역 · 가입 신청) */
+    /* 패널 안의 버튼 (지역 목록 · 빈 권역 · 가입 신청 · 수업 문의 · 필터 해제) */
     panel.addEventListener('click', function (e) {
+      var modeReset = e.target.closest('[data-mode-reset]');
+      if (modeReset) { setMode('all'); return; }
       var regionBtn = e.target.closest('[data-region]');
       if (regionBtn && panel.contains(regionBtn)) {
         select(regionBtn.getAttribute('data-region'), true);
@@ -905,6 +1359,8 @@
         if (e.target.closest('[data-close]')) { closeModal(); return; }
         var actBtn = e.target.closest('[data-act]');
         if (actBtn) { handleAct(actBtn.getAttribute('data-act'), actBtn); return; }
+        var inqBtn = e.target.closest('[data-inq-mark]');
+        if (inqBtn) { doInquiryMark(inqBtn); return; }
         var decBtn = e.target.closest('[data-decide]');
         if (decBtn) { doDecide(decBtn); }
       });
@@ -925,6 +1381,10 @@
         if (form.id === 'f-login') doLogin(form);
         else if (form.id === 'f-signup') doSignup(form);
         else if (form.id === 'f-profile') doProfileSave(form);
+        else if (form.id === 'f-inquiry') doInquiry(form);
+      });
+      modalBody.addEventListener('input', function (e) {
+        if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-max')) updateCount(e.target);
       });
     }
 

@@ -10,7 +10,7 @@ fonts.css / fonts/   고운바탕(Gowun Batang), 고운돋움(Gowun Dodum) — �
 map-data.js          대한민국 시·도 SVG 경로 데이터
 app.js               지도 클릭 → 지역 선생님 프로필 전환
 favicon.svg          협회 씰
-assets/bookclub-webapp-preview.png  고여세 프로그램 칸의 인문고전 북클럽 웹앱 미리보기(모바일 첫 화면 캡처)
+assets/books/*.jpg                자격증 과정(리딩존 20기) 도서 17권의 알라딘 공개 표지 이미지(cover500 → 500px 폭 JPEG)
 preview-*.png        확인용 화면 캡처(데스크톱 1280 / 모바일 390)
 ```
 
@@ -99,8 +99,33 @@ preview-*.png        확인용 화면 캡처(데스크톱 1280 / 모바일 390)
 - 테이블은 RLS를 켜고 `anon` 권한을 회수해 직접 읽을 수 없습니다. 모든 접근은 `security definer` RPC로만 합니다.
 - 접속 코드는 pgcrypto `crypt(..., gen_salt('bf'))` 해시로만 저장하고 응답에 포함하지 않습니다.
 - 초기 관리자: **이지영 / 362020** (`is_admin = true`).
-- 마이그레이션 파일: `migration-assoc-members.sql` (Management API로 1회 실행).
+- 마이그레이션 파일: `migration-assoc-members.sql` (2026-12-13 Management API로 1회 실행).
 - 확인 스크립트: `check/rpc_test.py`(RPC 단위 점검), `check/ui_test.py`(Playwright 화면 점검 — 이 환경에서는 chromium 라이브러리가 없어 실행 불가).
+
+## 2026-12-29 개편 — 프로필 항목·필터·수업 문의·도서 표지·추가 요청
+
+### DB (`migration-2026-12-29-assoc-profile-inquiry.sql`, Management API로 1회 적용 완료)
+- `assoc_members`에 객관식 프로필 컬럼 추가(기존 행과 `role_title`·`programs` 값은 보존):
+  - `levels text[]` 수업 대상 `elem`(초등) · `mid`(중등) · `high`(고등)
+  - `modes text[]` 수업 방식 `online`(온라인) · `offline`(오프라인)
+  - `roles text[]` 역할·자격 `leader`(테이블리더) · `study`(연구모임 참여)
+  - `cohort int` 리딩존 수료 기수(1~99, 미입력 null) · `recruit text` 모집 상태 `''` | `open`(수업 모집 중) | `closed`(마감) | `wait`(대기 문의)
+- `assoc_public_members`·`assoc_signup`·`assoc_update_profile`·`_assoc_member_json`을 새 컬럼 포함 시그니처로 교체(한 줄 소개 `intro` 60자 제한). `assoc_update_profile`은 `role_title`·`programs`를 건드리지 않아 예전 값이 남고, 카드는 새 항목이 비어 있을 때만 예전 값(소개 제목·활동 분야)을 그대로 보여 줍니다. `assoc_signup`은 둘 다 빈 값입니다.
+- `assoc_inquiries` 테이블(RLS 켜짐, anon/authenticated 직접 SELECT·INSERT 권한 없음) + RPC:
+  - `assoc_inquiry_submit(member_id, parent_name, contact, level, mode, body)` — 승인된 정회원 대상만, 전화번호(숫자 7~15자리) 또는 이메일 형식 검증, 내용 5~500자
+  - `assoc_inquiries_mine(token)` — 본인에게 온 문의만(관리자는 전체 + `member_name`)
+  - `assoc_inquiry_mark(token, id, status)` — `new` ↔ `done`, 본인 또는 관리자만
+- 로컬 검증: `check/2026-12-29/test_migration_local.py`(PGlite), `check/2026-12-29/local_ui_test.py`(Playwright + RPC 모의 응답), 라이브 적용·검증 기록 `check/2026-12-29/live-apply-result.json`.
+
+### 화면
+- 정회원 가입·프로필 수정 폼: `수업 대상`·`수업 방식`·`역할 · 자격`·`리딩존 수료 기수`·`모집 상태`(객관식 칩) 추가, `한 줄 소개` 60자 카운터, `소개 제목`·`활동 분야` 입력 삭제.
+- 프로필 카드: 모집 상태 배지·역할/자격 배지·수업 대상/방식 칩 + `수업 문의 남기기` 버튼.
+- 정회원 지도: `수업 방식` 필터 `전체` · `온라인 가능` · `오프라인`(권역 선택과 함께 적용, 권역 인원 수·빈 상태 안내 연동).
+- 수업 문의 모달(학부모, 로그인 불필요) + 로그인 후 `받은 수업 문의`(미확인 배지, 답변 완료 표시).
+- 자격증 과정: `자격증 과정 신청하기` 앰버 버튼(`https://blog.naver.com/sumkimi`), 도서 목록 17권에 표지 카드.
+- 준회원·정회원 카드 높이·하단 가입 대상/자격 요건 줄맞춤(`align-items:stretch`, `.tier-foot` 최소 높이).
+- 회비 나눔 안내는 `나눔`(장학회) 섹션에만 남기고 소개 배지·회원 등급 아래 문구·CTA 문구·대표 인사말 한 문단을 삭제. 인문고전 북클럽 웹앱 설명 카드·미리보기 이미지·푸터 링크 삭제(고여세 프로그램 카드는 유지).
+
 
 ## 배포
 

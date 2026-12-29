@@ -421,9 +421,9 @@ section[id]{scroll-margin-top:88px}
 .sum-item p{font-size:12.5px;color:var(--ink-muted);line-height:1.6;margin-top:2px}
 .sum-div{width:1px;background:var(--line);margin:6px 0}
 
-.tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
 .tier{
-  border-radius:4px;padding:34px 32px 30px;display:flex;flex-direction:column;position:relative;
+  border-radius:4px;padding:34px 32px 30px;display:flex;flex-direction:column;position:relative;height:100%;
 }
 .tier--assoc{background:var(--paper-white);border:1px solid var(--line);box-shadow:0 10px 28px rgba(33,37,41,.05)}
 .tier--member{
@@ -487,7 +487,7 @@ section[id]{scroll-margin-top:88px}
   display:grid;place-items:center;font-size:12px;flex:none;
 }
 .tier-foot{
-  margin-top:auto;padding-top:18px;border-top:1px dashed;font-size:12.5px;line-height:1.7;
+  margin-top:auto;padding-top:18px;border-top:1px dashed;font-size:12.5px;line-height:1.7;min-height:86px;
 }
 .tier--assoc .tier-foot{border-color:var(--line);color:var(--ink-muted)}
 .tier--member .tier-foot{border-color:rgba(232,152,56,.32);color:var(--ink-muted)}
@@ -601,22 +601,23 @@ section[id]{scroll-margin-top:88px}
 .cert-classinfo li{font-size:12.5px;color:var(--ink-3);line-height:1.7}
 .cert-classinfo b{color:var(--ink-2);font-weight:400}
 .book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
-.book-group{background:var(--paper-card);border:1px solid var(--line);border-radius:4px;padding:20px 20px 14px;display:flex;flex-direction:column}
+.book-group{background:var(--paper-card);border:1px solid var(--line);border-radius:4px;padding:20px 16px 16px;display:flex;flex-direction:column}
 .book-group--world{background:var(--amber-tint);border-color:rgba(232,152,56,.34)}
 .book-group header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .book-stage{font-family:var(--serif);font-size:16px;color:var(--ink);font-weight:700;letter-spacing:-.01em}
 .book-group header small{font-size:10.5px;color:var(--ink-muted)}
-.book-group ul{margin-top:4px}
-.book-group li{padding:8px 0 8px 13px;position:relative;font-size:13px;line-height:1.65;color:var(--ink-3);border-bottom:1px dashed var(--line-soft)}
-.book-group li:last-child{border-bottom:0}
-.book-group li::before{content:"";position:absolute;left:0;top:.78em;width:5px;height:5px;background:var(--amber);transform:rotate(45deg)}
-.book-group li em{display:block;font-style:normal;font-size:11px;color:var(--ink-muted);line-height:1.5;margin-top:1px}
+.book-list{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin-top:14px}
+.book-item{display:flex;flex-direction:column;gap:6px;min-width:0}
+.book-cover{aspect-ratio:5/7;background:#FFFFFF;border:1px solid var(--line);border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.book-cover img{display:block;width:100%;height:100%;object-fit:contain}
+.book-title{font-size:12.5px;line-height:1.5;color:var(--ink-3);text-align:center;letter-spacing:-.01em}
+.book-title em{display:block;font-style:normal;font-size:10.5px;color:var(--ink-muted);margin-top:1px}
 .book-note{margin-top:14px;font-size:12px;line-height:1.8;color:var(--ink-muted)}
 
 /* =========================================================
    programs
    ========================================================= */
-.prog-main{display:grid;grid-template-columns:1.42fr .58fr;gap:22px;align-items:start}
+.prog-main{display:grid;grid-template-columns:1fr;gap:22px;align-items:start;max-width:860px;margin:0 auto}
 .prog-kicker{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase}
 .prog--goyeose .prog-kicker{color:var(--amber-ink)}
 .prog h3{font-size:26px;margin-top:10px;letter-spacing:-.025em}
@@ -638,8 +639,8 @@ section[id]{scroll-margin-top:88px}
 .link-arrow{font-size:12.5px;color:var(--amber-ink);border-bottom:1px solid rgba(232,152,56,.55);padding-bottom:1px}
 .link-arrow:hover{color:var(--ink);border-color:var(--ink)}
 
-/* 협회 공식 프로그램 1개 + 고여세 전용 웹앱 안내 */
-.prog-main{display:grid;grid-template-columns:1.42fr .58fr;gap:22px;align-items:start}
+/* 협회 공식 프로그램 1개 — 고여세 */
+.prog-main{display:grid;grid-template-columns:1fr;gap:22px;align-items:start;max-width:860px;margin:0 auto}
 .prog{
   border-radius:4px;padding:36px 34px 30px;display:flex;flex-direction:column;position:relative;
 }
@@ -651,31 +652,7 @@ section[id]{scroll-margin-top:88px}
 .prog--goyeose::before{
   content:"";position:absolute;inset:9px;border:1px solid rgba(232,152,56,.26);pointer-events:none;
 }
-.prog-side{
-  background:var(--paper-white);border:1px solid var(--line);border-radius:4px;
-  padding:30px 28px 26px;display:flex;flex-direction:column;
-  box-shadow:0 10px 28px rgba(33,37,41,.05);
-}
-.prog-side__limit{
-  align-self:flex-start;padding:3px 11px;border-radius:999px;background:var(--amber);
-  color:#231A10;font-size:11px;letter-spacing:.03em;
-}
-.prog-side h3{font-size:20px;color:var(--ink);margin-top:13px;letter-spacing:-.02em}
-.prog-side__desc{margin-top:10px;font-size:13px;line-height:1.85;color:var(--ink-3)}
-.prog-side .feature-list{margin-top:16px;display:grid;gap:8px}
-.prog-side .feature-list li{font-size:12.5px;color:var(--ink-3);padding-left:16px;position:relative;line-height:1.6}
-.prog-side .feature-list li::before{
-  content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;background:var(--amber);transform:rotate(45deg);
-}
-.prog-side .prog-links{margin-top:auto;padding-top:22px;gap:12px}
-.prog-side__preview{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:8px}
-.prog-side__preview img{display:block;width:100%;max-width:204px;height:auto;border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 24px rgba(33,37,41,.08)}
-.prog-side__preview figcaption{font-size:11px;color:var(--ink-muted);letter-spacing:.01em}
-.prog-side__note{
-  margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
-  font-size:11.5px;line-height:1.7;color:var(--ink-muted);
-}
-.prog-side__note b{color:var(--ink-2);font-weight:400}
+.prog-side{display:none}
 
 /* =========================================================
    cta band
@@ -932,23 +909,11 @@ html.modal-open{overflow:hidden}
    나눔(후원) 안내
    ========================================================= */
 .section--sharing{background:var(--paper-white)}
-.share-badge{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:16px 18px;
-  background:var(--amber-tint);border:1px solid #F1DFC6;border-left:3px solid var(--amber);border-radius:3px}
-.share-badge__ico{font-size:20px;line-height:1.2}
-.share-badge p{font-size:12.5px;line-height:1.8;color:var(--ink-3)}
-.share-badge b{color:#7A4A14;font-weight:400}
-.share-badge a{color:var(--amber-ink);border-bottom:1px solid rgba(232,152,56,.55);white-space:nowrap}
-
-.fee-note{margin:22px 0 0;text-align:center;font-size:13px;color:var(--ink-3);
-  background:var(--paper-white);border:1px solid var(--line);border-radius:3px;padding:12px 16px}
-.fee-note b{color:var(--ink);font-weight:400}
-.fee-note a{color:var(--amber-ink);border-bottom:1px solid rgba(232,152,56,.55);margin-left:6px}
 
 .share-band{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
   margin-top:32px;padding:22px 26px;background:var(--paper-band);border-radius:4px}
 .share-band p{font-size:13.5px;line-height:1.85;color:var(--ink-3);max-width:720px}
 .share-band b{color:var(--ink-2);font-weight:400;border-bottom:1px solid rgba(232,152,56,.55)}
-.cta-share{margin-top:14px;font-size:12.5px;color:var(--amber-ink)}
 
 /* 2025년 나눔 결산 */
 .share-year{margin-top:34px;padding:30px 30px 26px;background:var(--paper-card);
@@ -1240,4 +1205,82 @@ html.modal-open{overflow:hidden}
   .greet-note{flex:1 1 100%;font-size:11.5px}
   .greet-links{width:100%}
   .greet-links .btn{flex:1;min-width:140px}
+}
+
+/* =========================================================
+   2026-12-29 — 자격증 신청 버튼 · 도서 표지 · 수업 방식 필터
+   · 프로필 객관식 항목 · 수업 문의 · 받은 문의
+   ========================================================= */
+
+/* 자격증 과정 신청 버튼 */
+.cert-apply{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:22px}
+.cert-apply__note{font-size:12px;color:var(--ink-muted)}
+
+/* 수업 방식 필터 (전체 · 온라인 가능 · 오프라인) */
+.mode-filter{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 2px 10px;position:relative}
+.mode-filter__label{font-size:11px;letter-spacing:.12em;color:var(--ink-muted);margin-right:2px}
+.mseg{font-size:12px;line-height:1.4;padding:5px 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper-white);color:var(--ink-3);transition:.2s}
+.mseg:hover{border-color:var(--amber);color:var(--ink)}
+.mseg.is-active{background:var(--amber);border-color:var(--amber);color:#231A10}
+
+/* 프로필 카드 — 객관식 항목(수업 대상·수업 방식·역할/자격·모집 상태) */
+.profile-id{min-width:0}
+.pbadge{display:inline-block;font-size:10.5px;line-height:1.6;padding:1px 7px;border-radius:2px;border:1px solid var(--line-strong);background:#F5F3ED;color:var(--ink-3);white-space:nowrap}
+.pbadge--open{background:var(--amber);border-color:var(--amber);color:#231A10}
+.pbadge--wait{background:var(--amber-tint);border-color:var(--amber-line);color:var(--amber-ink)}
+.profile-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.profile-facts{margin-top:10px;display:grid;gap:6px}
+.profile-fact{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:center}
+.profile-fact dt{font-size:10.5px;letter-spacing:.04em;color:var(--ink-muted)}
+.profile-fact dd{display:flex;flex-wrap:wrap;gap:4px}
+.pchip{font-size:11.5px;line-height:1.5;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink-3)}
+.profile-foot{display:flex;justify-content:flex-end;margin-top:12px}
+.profile-ask{padding:8px 14px;font-size:12.5px;box-shadow:none}
+
+/* 객관식 체크/선택 칩 (가입·프로필·문의 폼) */
+.picks-set{border:0;margin:0;padding:0;min-width:0}
+.picks-set legend,.field > span{display:flex;align-items:baseline;gap:4px;padding:0}
+.picks-set legend{font-size:12px;color:var(--ink-3);margin-bottom:5px}
+.picks-set legend i,.field > span i{font-style:normal;font-size:10.5px;color:var(--amber-ink);margin-left:4px}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.pick{position:relative;display:inline-flex;cursor:pointer}
+.pick input{position:absolute;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+.pick span{display:inline-block;font-size:12.5px;line-height:1.4;padding:6px 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper-white);color:var(--ink-3);transition:.15s}
+.pick:hover span{border-color:var(--amber)}
+.pick input:checked + span{background:var(--amber-tint);border-color:var(--amber);color:#7A4A14}
+.pick input:focus-visible + span{outline:2px solid var(--amber);outline-offset:1px}
+.cohort-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cohort-row label{font-size:12px;color:var(--ink-3)}
+.cohort-input{display:inline-flex;align-items:center;gap:4px}
+.cohort-input input{width:74px;padding:7px 9px;border:1px solid var(--line-strong);border-radius:3px;background:var(--paper-white);font-family:var(--sans);font-size:13px;color:var(--ink);text-align:center}
+.cohort-input input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,152,56,.16)}
+.cohort-input em{font-style:normal;font-size:12px;color:var(--ink-muted)}
+.char-count{margin-left:auto;font-style:normal;font-size:11px;color:var(--ink-muted)}
+.char-count.is-over{color:#B23A2B}
+.field input[readonly],.field input:disabled{background:#F5F3ED;color:var(--ink-3)}
+
+/* 받은 수업 문의 */
+.inq-list{display:grid;gap:10px;margin-top:16px}
+.inq{padding:14px 15px;border:1px solid var(--line-soft);border-radius:4px;background:var(--paper-white)}
+.inq.is-new{border-left:3px solid var(--amber)}
+.inq-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.inq-head b{font-family:var(--serif);font-size:15px;color:var(--ink)}
+.inq-date{margin-left:auto;font-size:11px;color:var(--ink-muted)}
+.inq-st{font-size:10.5px;border-radius:2px;padding:1px 6px;line-height:1.6;background:#F5F3ED;color:var(--ink-muted);border:1px solid var(--line)}
+.inq.is-new .inq-st{background:var(--amber-tint);color:var(--amber-ink);border-color:rgba(232,152,56,.5)}
+.inq-meta{margin-top:6px;font-size:12px;color:var(--ink-muted);line-height:1.7}
+.inq-meta a{color:var(--ink-2);border-bottom:1px solid rgba(232,152,56,.55)}
+.inq-body{margin-top:7px;font-size:13px;line-height:1.75;color:var(--ink-3);white-space:pre-wrap}
+.inq-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.inq-btns .btn{padding:7px 13px;font-size:12px}
+.inq-empty{margin-top:16px;padding:22px 16px;border:1px dashed var(--line-strong);border-radius:4px;background:#FCFBF7;text-align:center;font-size:13px;color:var(--ink-muted)}
+.inq-note{margin-top:14px;font-size:11.5px;color:var(--ink-muted);line-height:1.7}
+.inq-count{font-family:var(--sans);font-size:12px;color:var(--amber-ink);letter-spacing:0;margin-left:6px;vertical-align:3px}
+
+@media (max-width:760px){
+  .tier-foot{min-height:0}
+  .book-list{gap:12px 8px}
+  .profile-fact{grid-template-columns:50px 1fr}
+  .cert-apply{margin-top:18px}
+  .cert-apply .btn{padding:13px 22px;font-size:14px}
 }
