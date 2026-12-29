@@ -150,7 +150,9 @@ cd work/association-site
 VERCEL_TOKEN="$VERCEL_TOKEN" python3 check/deploy.py production   # 미리보기는 production 대신 preview
 ```
 
-`check/deploy.py`는 `index.html`·`greeting.html`·`styles.css`·`app.js`·`map-data.js`·`fonts.css`·`favicon.svg`·`vercel.json`·`fonts/*`(있으면 `assets/*`)만 올립니다(README·미리보기 PNG·check 폴더는 배포 제외).
+`check/deploy.py`는 `index.html`·`greeting.html`·`styles.css`·`app.js`·`map-data.js`·`fonts.css`·`favicon.svg`·`vercel.json`·`fonts/*`·`assets/**/*`(도서 표지 포함)만 올립니다(README·미리보기 PNG·check 폴더는 배포 제외).
+
+2026-12-29 배포: `dpl_HR5wY9xLSN7XvNGyoHpC2osg8aXH` (프로덕션, `inbook-assoc.vercel.app`). 이전에 볼트에 있던 `VERCEL_TOKEN`은 만료(403 invalidToken)되어 일회용 `VERCEL_TOKEN_DEPLOY`로 배포한 뒤 두 토큰 모두 볼트에서 삭제했습니다.
 
 ## 확인 방법
 
